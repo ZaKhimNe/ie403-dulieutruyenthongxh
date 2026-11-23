@@ -1,0 +1,10 @@
+# Colab đã có sẵn torch, pandas, numpy, scikit-learn: pip chỉ cài phần còn thiếu.
+pandas>=2.0
+numpy>=1.24
+scikit-learn>=1.3
+matplotlib             # notebook EDA
+torch>=2.1
+transformers>=4.40
+sentencepiece          # tokenizer của mdeberta-v3
+protobuf
+nbstripout             # tự xoá output notebook khi commit: chạy `nbstripout --install` 1 lần sau khi clone

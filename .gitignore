@@ -1,0 +1,47 @@
+# ===== DỮ LIỆU: BTC cấm đăng lại, KHÔNG BAO GIỜ commit =====
+data/raw/
+data/processed/
+data_processed/
+StereoQueerEval_training/
+StereoQueerEval_FA_development/
+chia_task_hieu_du_lieu/
+*.tsv
+*.rar
+*.zip
+*.7z
+*.xlsx
+*.xls
+*.backup.ipynb
+CHECKSUMS.sha256
+DOC_TRUOC.txt
+# phòng hờ: file csv ngoài 2 chỗ được phép bên dưới
+*.csv
+!data/folds.csv
+!results/preds/*.csv
+
+# kết quả chạy thử (--limit)
+results/smoke/
+
+# ===== Model, cache, log =====
+outputs/
+checkpoints/
+runs_tmp/
+wandb/
+*.bin
+*.safetensors
+*.pt
+*.ckpt
+hf_cache/
+
+# ===== Python / Jupyter / IDE =====
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.vscode/
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
