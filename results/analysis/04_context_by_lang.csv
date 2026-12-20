@@ -1,0 +1,9 @@
+so_sanh,lang,mean,std,count,win_runs
+XLM-R title-none,EN,-0.0031,0.0472,6,2
+XLM-R title-none,FA,0.0273,0.1049,6,4
+XLM-R title-none,IT,0.0187,0.0695,6,4
+XLM-R title-none,NL,0.0077,0.0461,6,3
+XLM-R desc-none,EN,-0.0141,0.0474,6,2
+XLM-R desc-none,FA,-0.0113,0.0888,6,3
+XLM-R desc-none,IT,0.0228,0.0492,6,4
+XLM-R desc-none,NL,0.021,0.0516,6,4

@@ -45,3 +45,18 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# ===== Thêm 20/12: file có bình luận thật, chỉ để trên máy =====
+private/
+_ie403_bo_sung.zip
+# kết quả chỉ có ID + số: được commit
+!results/probs/*.csv
+!results/analysis/*.csv
+!results/vy/**/*.csv
+!results/tho/**/*.csv
+# file có nhãn gốc (gold) hoặc suy ra được nhãn: chỉ để trên máy
+results/preds/M3x8__*.csv
+results/tho/m3/preds/
+results/tho/topics/tfidf_topic_preds.csv
+results/tho/dynamics/
+results/tho/datamap/data_map.csv

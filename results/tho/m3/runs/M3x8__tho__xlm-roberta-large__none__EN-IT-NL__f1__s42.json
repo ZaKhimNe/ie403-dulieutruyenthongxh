@@ -1,0 +1,24 @@
+{
+  "run_id": "M3x8__tho__xlm-roberta-large__none__EN-IT-NL__f1__s42",
+  "exp_id": "M3x8",
+  "member": "tho",
+  "model": "FacebookAI/xlm-roberta-large",
+  "context": "none",
+  "fold": 1,
+  "seed": 42,
+  "epochs": 8,
+  "train_loss_per_epoch": [
+    1.7352057821941251,
+    1.4953418387341781,
+    1.259190101298561,
+    1.0645028732394797,
+    0.936629411277421,
+    0.7941757799132311,
+    0.6979383422772194,
+    0.6270619697605173
+  ],
+  "macro_f1": 0.618873815572978,
+  "f1_yes_implicit": 0.4704225352112676,
+  "fpr_no_A_yes": 0.3333333333333333,
+  "fpr_no_A_no": 0.16253869969040247
+}

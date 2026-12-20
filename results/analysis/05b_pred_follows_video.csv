@@ -1,0 +1,5 @@
+cfg,mean,std
+"TF-IDF | none | EN,IT,NL",0.4821,0.009
+"XLM-R | ctx_title | EN,IT,NL",0.5496,0.0391
+"XLM-R | ctx_title_desc | EN,IT,NL",0.5418,0.0212
+"XLM-R | none | EN,IT,NL",0.5384,0.0306

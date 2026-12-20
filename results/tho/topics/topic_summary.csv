@@ -1,0 +1,21 @@
+topic_id,keywords,n_videos,n_comments,hate_pct,implicit_pct,n_xlmr_scored,xlmr_macro_f1
+-1,outlier,167,2073,48.191027496382056,22.52773757838881,708,0.603602390637694
+0,"pride, il, di, per, del, la, roma, che, in, della",95,1197,66.9172932330827,28.153717627401836,468,0.5803636399984008
+1,"een, op, hij, is, de, zij, ons, en, channel, transgender",58,1179,51.399491094147585,21.119592875318066,618,0.581743833267379
+5,"di, una, malika, che, casa, un, ragazza, stata, ha, le",21,391,29.923273657289002,13.810741687979538,129,0.560749547152794
+4,"the, to, channel, and, for, of, gay, lgbt, owen, jones",23,384,34.375,17.447916666666664,125,0.63019978106185
+2,"gay, church, pope, di, chiesa, the, francis, la, to, lgbtq",27,291,63.57388316151202,31.958762886597935,91,0.5238973008558262
+3,"marriage, the, same, sex, to, for, ireland, in, of, homohuwelijk",25,272,46.69117647058824,25.0,81,0.6291176086572506
+8,"la, di, che, un, alessia, una, ha, prima, donna, trans",15,264,44.31818181818182,22.727272727272727,104,0.6045373937503822
+6,"the, gay, in, of, africa, to, and, one, death, channel",18,201,53.233830845771145,28.855721393034827,113,0.6056848926149838
+13,"sports, supreme, court, athletes, arguments, girls, transgender, state, from, cases",10,180,75.55555555555556,40.55555555555556,95,0.527421494913755
+7,"di, lgbt, hungary, le, più, eu, omofobe, contro, che, gay",17,177,67.79661016949152,42.3728813559322,65,0.4887729285262492
+11,"transgender, trump, the, news, athletes, house, federal, and, sports, from",11,156,69.87179487179486,35.256410256410255,57,0.4611533492347446
+10,"out, nfl, coming, sam, his, op, openly, the, michael, profvoetballer",12,149,18.79194630872483,11.409395973154362,92,0.573968253968254
+14,"military, the, transgender, navy, ban, trump, of, service, serving, pilot",10,136,60.29411764705882,22.794117647058822,60,0.6156406835652118
+18,"perché, casa, cacciato, di, manuel, si, non, una, fatti, sono",6,133,24.81203007518797,12.030075187969924,95,0.5831600831600832
+15,"de, hand, een, van, brand, stel, in, website, werd, police",8,127,57.48031496062992,25.984251968503933,40,0.443034188034188
+12,"homosexuality, our, comments, at, groovy, brother, gay, responds, his, young",10,100,52.0,27.0,44,0.5370420624151967
+16,"radcliffe, women, daniel, watson, harry, potter, channel, rowling, emma, transgender",8,88,75.0,42.04545454545455,43,0.541210277214334
+17,"ik, god, ben, je, op, jij, stream, channel, een, dat",7,65,49.23076923076923,27.692307692307693,1,0.3333333333333333
+9,"ze, en, te, om, zijn, margriet, how, be, gay, in",12,63,15.873015873015872,7.936507936507936,22,0.8157894736842105

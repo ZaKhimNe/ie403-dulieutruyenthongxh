@@ -1,0 +1,13 @@
+cfg,grp,mean,std,n
+"TF-IDF | none | EN,IT,NL",hate + định kiến,0.747,0.008,964
+"TF-IDF | none | EN,IT,NL","hate, không định kiến",0.694,0.007,608
+"TF-IDF | none | EN,IT,NL",no + định kiến,0.394,0.02,193
+"TF-IDF | none | EN,IT,NL","no, không định kiến",0.293,0.012,1286
+"XLM-R | ctx_title | EN,IT,NL",hate + định kiến,0.698,0.039,964
+"XLM-R | ctx_title | EN,IT,NL","hate, không định kiến",0.63,0.053,608
+"XLM-R | ctx_title | EN,IT,NL",no + định kiến,0.268,0.024,193
+"XLM-R | ctx_title | EN,IT,NL","no, không định kiến",0.142,0.02,1286
+"XLM-R | none | EN,IT,NL",hate + định kiến,0.669,0.101,964
+"XLM-R | none | EN,IT,NL","hate, không định kiến",0.598,0.111,608
+"XLM-R | none | EN,IT,NL",no + định kiến,0.276,0.044,193
+"XLM-R | none | EN,IT,NL","no, không định kiến",0.153,0.026,1286

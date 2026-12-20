@@ -1,0 +1,41 @@
+{
+  "exp_id": "E0",
+  "member": "vy",
+  "model": "tfidf_lr",
+  "context": "none",
+  "train_langs": "EN,IT,NL",
+  "hparams": "word1-2+char2-5_C1.0",
+  "seed": 0,
+  "run_id": "E0__vy__tfidf_lr__none__EN-IT-NL__ffull__s0",
+  "fold": "full",
+  "n_train": 7626,
+  "n_eval": 0,
+  "macro_f1_FA": 0.3192640692640693,
+  "FA_f1_no": 0.30303030303030304,
+  "FA_f1_yes_explicit": 0.32142857142857145,
+  "FA_f1_yes_implicit": 0.3333333333333333,
+  "FA_confusion": [
+    [
+      10,
+      13,
+      30
+    ],
+    [
+      3,
+      9,
+      18
+    ],
+    [
+      0,
+      4,
+      13
+    ]
+  ],
+  "FA_pred_classes": [
+    "no",
+    "yes_explicit",
+    "yes_implicit"
+  ],
+  "git_commit": "b43ac94",
+  "finished_at": "2026-12-16T00:17:02"
+}

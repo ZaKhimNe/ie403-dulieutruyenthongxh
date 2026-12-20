@@ -1,0 +1,5 @@
+gold,chỉ TF-IDF đúng,chỉ XLM-R đúng,cả hai sai,cả hai đúng,All
+no,64,298,155,962,1479
+yes_explicit,113,190,227,306,836
+yes_implicit,149,101,356,130,736
+All,326,589,738,1398,3051

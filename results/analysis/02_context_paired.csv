@@ -1,0 +1,6 @@
+so_sanh,mean,std,count,win_runs
+XLM-R title-none,0.007,0.0506,6.0,2
+XLM-R desc-none,0.0075,0.045,6.0,1
+XLM-R desc-title,0.0005,0.0132,6.0,2
+mDeBERTa title-none,-0.0117,0.017,6.0,1
+mDeBERTa desc-none,-0.0096,0.015,6.0,1

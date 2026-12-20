@@ -1,0 +1,5 @@
+,n,n,macro_f1,macro_f1,f1_implicit,f1_implicit,bao_nham_no_co_dinh_kien,bao_nham_no_co_dinh_kien,bao_nham_no_khong_dinh_kien,bao_nham_no_khong_dinh_kien
+,mean,std,mean,std,mean,std,mean,std,mean,std
+model,,,,,,,,,,
+M3x8,1525.5,0.5477,0.6048,0.0138,0.4391,0.02,0.3573,0.0276,0.1875,0.0281
+baseline_E1x8,1525.5,0.5477,0.597,0.0104,0.4391,0.0205,0.3415,0.0153,0.1856,0.0184

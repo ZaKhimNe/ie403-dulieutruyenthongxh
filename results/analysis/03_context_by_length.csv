@@ -1,0 +1,16 @@
+so_sanh,len_bin,mean,std,count,win_runs,n_comment
+XLM-R title-none,1-5,0.0314,0.0798,6,3,375
+XLM-R title-none,6-10,0.005,0.042,6,2,647
+XLM-R title-none,11-20,0.0156,0.0641,6,4,879
+XLM-R title-none,21-40,-0.0129,0.0655,6,1,628
+XLM-R title-none,>40,0.0092,0.0398,6,3,522
+XLM-R desc-none,1-5,0.0122,0.0638,6,3,375
+XLM-R desc-none,6-10,0.0168,0.0398,6,4,647
+XLM-R desc-none,11-20,0.0212,0.0727,6,4,879
+XLM-R desc-none,21-40,-0.0143,0.0479,6,2,628
+XLM-R desc-none,>40,0.0001,0.0296,6,3,522
+mDeBERTa title-none,1-5,-0.0429,0.0424,6,0,375
+mDeBERTa title-none,6-10,-0.0399,0.0355,6,1,647
+mDeBERTa title-none,11-20,0.0062,0.0147,6,4,879
+mDeBERTa title-none,21-40,0.0151,0.0328,6,4,628
+mDeBERTa title-none,>40,-0.0045,0.0281,6,3,522

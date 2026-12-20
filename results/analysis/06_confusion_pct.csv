@@ -1,0 +1,19 @@
+,gold,no,yes_explicit,yes_implicit
+"TF-IDF | none | EN,IT,NL",no,69.4,14.1,16.5
+"TF-IDF | none | EN,IT,NL",yes_explicit,23.6,50.1,26.3
+"TF-IDF | none | EN,IT,NL",yes_implicit,31.7,30.4,37.9
+"TF-IDF | none | EN,IT,NL (FA)",no,15.1,16.0,68.9
+"TF-IDF | none | EN,IT,NL (FA)",yes_explicit,8.3,15.0,76.7
+"TF-IDF | none | EN,IT,NL (FA)",yes_implicit,0.0,14.7,85.3
+"XLM-R | none | EN,IT,NL",no,83.1,8.8,8.1
+"XLM-R | none | EN,IT,NL",yes_explicit,28.6,57.2,14.2
+"XLM-R | none | EN,IT,NL",yes_implicit,44.1,23.7,32.2
+"XLM-R | none | EN,IT,NL (FA)",no,74.2,16.7,9.1
+"XLM-R | none | EN,IT,NL (FA)",yes_explicit,36.1,52.2,11.7
+"XLM-R | none | EN,IT,NL (FA)",yes_implicit,38.2,19.6,42.2
+"XLM-R | ctx_title | EN,IT,NL",no,84.2,7.6,8.2
+"XLM-R | ctx_title | EN,IT,NL",yes_explicit,24.7,58.7,16.6
+"XLM-R | ctx_title | EN,IT,NL",yes_implicit,42.1,26.2,31.7
+"XLM-R | ctx_title | EN,IT,NL (FA)",no,75.2,16.0,8.8
+"XLM-R | ctx_title | EN,IT,NL (FA)",yes_explicit,35.0,47.8,17.2
+"XLM-R | ctx_title | EN,IT,NL (FA)",yes_implicit,40.2,7.8,52.0

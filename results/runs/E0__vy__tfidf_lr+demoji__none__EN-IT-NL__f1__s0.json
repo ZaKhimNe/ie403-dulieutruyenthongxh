@@ -1,0 +1,71 @@
+{
+  "exp_id": "E0",
+  "member": "vy",
+  "model": "tfidf_lr+demoji",
+  "context": "none",
+  "train_langs": "EN,IT,NL",
+  "hparams": "word1-2+char2-5_C1.0+demoji",
+  "seed": 0,
+  "run_id": "E0__vy__tfidf_lr+demoji__none__EN-IT-NL__f1__s0",
+  "fold": 1,
+  "n_train": 6101,
+  "n_eval": 1525,
+  "macro_f1": 0.5271144481892786,
+  "f1_no": 0.703326544467074,
+  "f1_yes_explicit": 0.4964200477326969,
+  "f1_yes_implicit": 0.38159675236806495,
+  "macro_f1_EN": 0.5207347306738788,
+  "macro_f1_IT": 0.5354950124824602,
+  "macro_f1_NL": 0.5257623100305918,
+  "confusion": [
+    [
+      518,
+      96,
+      125
+    ],
+    [
+      105,
+      208,
+      105
+    ],
+    [
+      111,
+      116,
+      141
+    ]
+  ],
+  "pred_classes": [
+    "no",
+    "yes_explicit",
+    "yes_implicit"
+  ],
+  "macro_f1_FA": 0.2294917967186875,
+  "FA_f1_no": 0.3235294117647059,
+  "FA_f1_yes_explicit": 0.058823529411764705,
+  "FA_f1_yes_implicit": 0.30612244897959184,
+  "FA_confusion": [
+    [
+      11,
+      2,
+      40
+    ],
+    [
+      3,
+      1,
+      26
+    ],
+    [
+      1,
+      1,
+      15
+    ]
+  ],
+  "FA_pred_classes": [
+    "no",
+    "yes_explicit",
+    "yes_implicit"
+  ],
+  "time_sec": 7.7,
+  "git_commit": "b43ac94",
+  "finished_at": "2026-12-16T00:20:18"
+}

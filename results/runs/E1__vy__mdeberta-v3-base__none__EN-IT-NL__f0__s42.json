@@ -1,0 +1,89 @@
+{
+  "run_id": "E1__vy__mdeberta-v3-base__none__EN-IT-NL__f0__s42",
+  "exp_id": "E1",
+  "member": "vy",
+  "model": "microsoft/mdeberta-v3-base",
+  "context": "none",
+  "train_langs": "EN,IT,NL",
+  "fold": 0,
+  "seed": 42,
+  "hparams": "len256_lr1e-05_ep4_bs8x2_wu0.1_fp16",
+  "macro_f1": 0.558930615715079,
+  "f1_no": 0.7235449735449735,
+  "f1_yes_explicit": 0.5855338691159586,
+  "f1_yes_implicit": 0.36771300448430494,
+  "macro_f1_EN": 0.5345504522401997,
+  "macro_f1_IT": 0.5453213507625273,
+  "macro_f1_NL": 0.6037444700788056,
+  "confusion": [
+    [
+      547,
+      94,
+      99
+    ],
+    [
+      84,
+      255,
+      79
+    ],
+    [
+      141,
+      104,
+      123
+    ]
+  ],
+  "pred_classes": [
+    "no",
+    "yes_explicit",
+    "yes_implicit"
+  ],
+  "macro_f1_FA": 0.5214101431960244,
+  "FA_f1_no": 0.6956521739130435,
+  "FA_f1_yes_explicit": 0.48148148148148145,
+  "FA_f1_yes_implicit": 0.3870967741935484,
+  "FA_confusion": [
+    [
+      40,
+      9,
+      4
+    ],
+    [
+      13,
+      13,
+      4
+    ],
+    [
+      9,
+      2,
+      6
+    ]
+  ],
+  "FA_pred_classes": [
+    "no",
+    "yes_explicit",
+    "yes_implicit"
+  ],
+  "max_len": 256,
+  "lr": 1e-05,
+  "epochs": 4,
+  "batch": 8,
+  "grad_accum": 2,
+  "warmup": 0.1,
+  "fp16": true,
+  "limit": null,
+  "n_train": 6100,
+  "n_eval": 1526,
+  "truncation_rate": 0.0119,
+  "truncation_rate_FA": 0.01,
+  "train_loss_per_epoch": [
+    1.0205,
+    0.8962,
+    0.7816,
+    0.7085
+  ],
+  "single_class_warning": false,
+  "device": "cuda",
+  "time_sec": 539.7,
+  "git_commit": "b43ac94",
+  "finished_at": "2026-11-28T03:46:08"
+}

@@ -1,0 +1,16 @@
+cfg,len_bin,mean,std,count
+"TF-IDF | none | EN,IT,NL",1-5,0.5544,0.0283,2
+"TF-IDF | none | EN,IT,NL",6-10,0.5027,0.0052,2
+"TF-IDF | none | EN,IT,NL",11-20,0.5015,0.0042,2
+"TF-IDF | none | EN,IT,NL",21-40,0.5126,0.0361,2
+"TF-IDF | none | EN,IT,NL",>40,0.5251,0.0567,2
+"XLM-R | ctx_title | EN,IT,NL",1-5,0.6096,0.0239,6
+"XLM-R | ctx_title | EN,IT,NL",6-10,0.5712,0.0301,6
+"XLM-R | ctx_title | EN,IT,NL",11-20,0.576,0.0212,6
+"XLM-R | ctx_title | EN,IT,NL",21-40,0.5471,0.022,6
+"XLM-R | ctx_title | EN,IT,NL",>40,0.5768,0.0261,6
+"XLM-R | none | EN,IT,NL",1-5,0.5782,0.0719,6
+"XLM-R | none | EN,IT,NL",6-10,0.5662,0.0479,6
+"XLM-R | none | EN,IT,NL",11-20,0.5604,0.0648,6
+"XLM-R | none | EN,IT,NL",21-40,0.56,0.0631,6
+"XLM-R | none | EN,IT,NL",>40,0.5676,0.0352,6
