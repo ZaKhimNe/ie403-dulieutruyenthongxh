@@ -1,0 +1,218 @@
+{
+ "EN": {
+  "l": [
+   "lesbian",
+   "lesbians",
+   "lesbo",
+   "dyke",
+   "dykes"
+  ],
+  "g": [
+   "gay",
+   "gays",
+   "homosexual",
+   "homosexuals",
+   "homosexuality",
+   "homo",
+   "homos",
+   "fag",
+   "fags",
+   "faggot",
+   "faggots"
+  ],
+  "b": [
+   "bisexual",
+   "bisexuals",
+   "bisexuality",
+   "bi"
+  ],
+  "t": [
+   "trans",
+   "transgender",
+   "transgenders",
+   "transsexual",
+   "transsexuals",
+   "transwoman",
+   "transwomen",
+   "transman",
+   "transmen",
+   "tranny",
+   "trannies"
+  ],
+  "q": [
+   "queer",
+   "queers"
+  ],
+  "i": [
+   "intersex"
+  ],
+  "a": [
+   "asexual",
+   "asexuals",
+   "asexuality"
+  ],
+  "nb": [
+   "nonbinary",
+   "non-binary",
+   "non binary",
+   "enby",
+   "enbies"
+  ],
+  "lgbtqia": [
+   "lgbt",
+   "lgbtq",
+   "lgbtqia",
+   "lgbtq+",
+   "lgbtqia+",
+   "lgbt+",
+   "homophobia",
+   "homophobic",
+   "transphobia",
+   "transphobic"
+  ]
+ },
+ "IT": {
+  "l": [
+   "lesbica",
+   "lesbiche",
+   "lesbo",
+   "lesbismo"
+  ],
+  "g": [
+   "gay",
+   "omosessuale",
+   "omosessuali",
+   "omosessualità",
+   "omo",
+   "frocio",
+   "froci",
+   "finocchio",
+   "finocchi",
+   "ricchione",
+   "ricchioni"
+  ],
+  "b": [
+   "bisessuale",
+   "bisessuali",
+   "bisessualità",
+   "bi"
+  ],
+  "t": [
+   "trans",
+   "transgender",
+   "transessuale",
+   "transessuali",
+   "transessualità",
+   "travestito",
+   "travestiti"
+  ],
+  "q": [
+   "queer"
+  ],
+  "i": [
+   "intersex",
+   "intersessuale",
+   "intersessuali"
+  ],
+  "a": [
+   "asessuale",
+   "asessuali",
+   "asessualità"
+  ],
+  "nb": [
+   "non binario",
+   "non binaria",
+   "non-binario",
+   "non-binaria",
+   "nonbinary",
+   "non binary"
+  ],
+  "lgbtqia": [
+   "lgbt",
+   "lgbtq",
+   "lgbtqia",
+   "lgbtq+",
+   "lgbtqia+",
+   "lgbt+",
+   "omofobia",
+   "omofobo",
+   "omofobi",
+   "transfobia"
+  ]
+ },
+ "NL": {
+  "l": [
+   "lesbisch",
+   "lesbische",
+   "lesbo",
+   "lesbiënne",
+   "lesbienne",
+   "lesbiennes",
+   "lesbo's"
+  ],
+  "g": [
+   "homo",
+   "homo's",
+   "homoseksueel",
+   "homoseksuele",
+   "homoseksuelen",
+   "homoseksualiteit",
+   "flikker",
+   "flikkers",
+   "nicht",
+   "nichten"
+  ],
+  "b": [
+   "biseksueel",
+   "biseksuele",
+   "biseksuelen",
+   "biseksualiteit",
+   "bi"
+  ],
+  "t": [
+   "trans",
+   "transgender",
+   "transseksueel",
+   "transseksuele",
+   "transvrouw",
+   "transvrouwen",
+   "transman",
+   "transmannen",
+   "trans-vrouw",
+   "trans-man"
+  ],
+  "q": [
+   "queer"
+  ],
+  "i": [
+   "intersekse",
+   "intersex"
+  ],
+  "a": [
+   "aseksueel",
+   "aseksuele",
+   "aseksualiteit"
+  ],
+  "nb": [
+   "non-binair",
+   "non-binaire",
+   "nonbinair",
+   "nonbinaire",
+   "non binair",
+   "non binaire"
+  ],
+  "lgbtqia": [
+   "lgbt",
+   "lgbtq",
+   "lgbtqia",
+   "lgbtq+",
+   "lgbtqia+",
+   "lgbt+",
+   "holebi",
+   "homofobie",
+   "homofoob",
+   "homofobe",
+   "transfobie"
+  ]
+ }
+}
