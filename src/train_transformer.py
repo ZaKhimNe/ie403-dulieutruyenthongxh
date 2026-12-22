@@ -4,7 +4,7 @@
   chấm fold giữ lại (đủ EN/IT/NL, để mọi thí nghiệm chấm trên cùng một tập) + chấm FA dev.
 - Số epoch CỐ ĐỊNH, chấm 1 lần ở cuối. KHÔNG chọn epoch/checkpoint theo fold đang chấm.
 - Input: cặp (comment, ngữ cảnh), truncation="only_second" -> chỉ cắt ngữ cảnh, giữ nguyên comment.
-- Ghi results/runs/<run_id>.json + results/preds/<run_id>.csv. --limit N: chạy thử, ghi vào results/smoke/.
+- Ghi results/runs/<run_id>.json + results/preds/<run_id>.csv + results/probs/<run_id>.csv (xác suất, cho ensemble). --limit N: chạy thử, ghi vào results/smoke/.
 - Không lưu checkpoint (tiết kiệm Drive). mdeberta-v3: nếu --fp16 ra loss NaN thì chạy lại KHÔNG có --fp16.
 
 Smoke test (CPU):
@@ -114,16 +114,18 @@ def train_one(model, loader, a, device) -> list[float]:
 
 @torch.no_grad()
 def predict(model, rows, tok, device, batch_size, fp16) -> np.ndarray:
+    """Trả về xác suất softmax, shape (n, số lớp), cột theo id nhãn (0=no, 1=implicit, 2=explicit)."""
     model.eval()
     order = np.argsort([len(r["input_ids"]) for r in rows])     # gom câu cùng độ dài -> nhanh hơn
-    out = np.empty(len(rows), dtype=int)
     loader = make_loader([rows[i] for i in order], None, tok, batch_size, shuffle=False)
-    preds = []
-    for batch in loader:
-        batch = {k: v.to(device) for k, v in batch.items()}
-        with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=fp16 and device.type == "cuda"):
-            preds.append(model(**batch).logits.float().argmax(-1).cpu().numpy())
-    out[order] = np.concatenate(preds)
+    probs = []
+    with torch.no_grad():
+        for batch in loader:
+            batch = {k: v.to(device) for k, v in batch.items()}
+            with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=fp16 and device.type == "cuda"):
+                probs.append(torch.softmax(model(**batch).logits.float(), -1).cpu().numpy())
+    out = np.empty((len(rows), probs[0].shape[1]), dtype=float)
+    out[order] = np.concatenate(probs)
     model.train()
     return out
 
@@ -188,8 +190,10 @@ def main():
             loader = make_loader([rows_all[i] for i in tr_idx], all_train["label_B"].iloc[tr_idx], tok,
                                  a.batch, shuffle=True, seed=seed)
             losses = train_one(model, loader, a, device)
-            pred = [i2l[int(p)] for p in predict(model, [rows_all[i] for i in te_idx], tok, device, a.eval_batch, a.fp16)]
-            pred_fa = [i2l[int(p)] for p in predict(model, rows_fa, tok, device, a.eval_batch, a.fp16)]
+            prob_te = predict(model, [rows_all[i] for i in te_idx], tok, device, a.eval_batch, a.fp16)
+            prob_fa = predict(model, rows_fa, tok, device, a.eval_batch, a.fp16)
+            pred = [i2l[int(p)] for p in prob_te.argmax(1)]
+            pred_fa = [i2l[int(p)] for p in prob_fa.argmax(1)]
             single = warn_single_class(pred, f"fold {fold} seed {seed}") | warn_single_class(pred_fa, f"FA fold {fold} seed {seed}")
             scores = run_scores(te["label_str"], pred, te["lang"], fa["label_str"], pred_fa)
             run_id = make_run_id(a.exp_id, a.member, a.model, a.context, langs, fold, seed)
@@ -202,7 +206,11 @@ def main():
                    "time_sec": round(time.time() - t0, 1)}
             preds = pd.DataFrame({"StereoQueerEval_id": list(te["StereoQueerEval_id"]) + list(fa["StereoQueerEval_id"]),
                                   "pred": pred + pred_fa})
-            path = save_run(rec, preds, smoke=smoke)
+            ids = list(te["StereoQueerEval_id"]) + list(fa["StereoQueerEval_id"])
+            probs = pd.DataFrame(np.vstack([prob_te, prob_fa]).round(6),
+                                 columns=[f"p_{i2l[k].replace('yes_', '')}" for k in range(len(i2l))])
+            probs.insert(0, "StereoQueerEval_id", ids)
+            path = save_run(rec, preds, smoke=smoke, probs=probs)
             by_lang = " ".join(f"{l} {scores[f'macro_f1_{l}']:.4f}" for l in TRAIN_LANGS if f"macro_f1_{l}" in scores)
             print(f"  -> macro-F1 {scores['macro_f1']:.4f} | {by_lang} | FA {scores['macro_f1_FA']:.4f} "
                   f"| {rec['time_sec']}s | {path.relative_to(ROOT).as_posix()}", flush=True)

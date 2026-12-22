@@ -39,8 +39,9 @@ def git_commit() -> str | None:
         return None
 
 
-def save_run(record: dict, preds: pd.DataFrame, smoke: bool = False) -> Path:
-    """record phải có run_id. preds chỉ gồm 2 cột StereoQueerEval_id, pred (KHÔNG có nhãn gốc, KHÔNG có text)."""
+def save_run(record: dict, preds: pd.DataFrame, smoke: bool = False, probs: pd.DataFrame | None = None) -> Path:
+    """record phải có run_id. preds chỉ gồm 2 cột StereoQueerEval_id, pred (KHÔNG có nhãn gốc, KHÔNG có text).
+    probs (tuỳ chọn): StereoQueerEval_id, p_no, p_implicit, p_explicit -> results/probs/<run_id>.csv."""
     assert list(preds.columns) == ["StereoQueerEval_id", "pred"], preds.columns
     base = RESULTS_DIR / "smoke" if smoke else RESULTS_DIR
     (base / "runs").mkdir(parents=True, exist_ok=True)
@@ -49,6 +50,10 @@ def save_run(record: dict, preds: pd.DataFrame, smoke: bool = False) -> Path:
     path = base / "runs" / f"{record['run_id']}.json"
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
     preds.to_csv(base / "preds" / f"{record['run_id']}.csv", index=False, encoding="utf-8")
+    if probs is not None:
+        assert probs.columns[0] == "StereoQueerEval_id" and all(c.startswith("p_") for c in probs.columns[1:]), probs.columns
+        (base / "probs").mkdir(parents=True, exist_ok=True)
+        probs.to_csv(base / "probs" / f"{record['run_id']}.csv", index=False, encoding="utf-8")
     return path
 
 
