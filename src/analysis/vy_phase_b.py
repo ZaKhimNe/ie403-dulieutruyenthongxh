@@ -6,7 +6,7 @@ M4: p = w·p_TFIDF + (1−w)·p_XLMR (XLM-R: trung bình xác suất 3 seed). Ch
     Nếu XLM-R chỉ có fold 0: chia fold 0 làm 2 nửa theo video (chẵn/lẻ theo thứ tự video_id), chọn chéo 2 nửa.
 Đ2: chấm mọi cấu hình có results/preds/ (gộp đa số các seed) trên từng tập con:
     - nguoc_da_so_video: nhãn khác nhãn đa số (duy nhất) của các bình luận KHÁC cùng video (video có >= 3 bình luận)
-    - chu_de=<k> (D5, của Thơ): file results/topics/video_topics.csv (cột video_id, topic) — nếu có
+    - chu_de=<k> (D5, của Thơ): file results/members/tho/topics/video_topics.csv (cột video_id, topic) — nếu có
     - kieu_implicit=<k> (D1): annotations/D1_kieu_implicit.xlsx (cột StereoQueerEval_id, kieu) — nếu có
     - can_ngu_canh (D2, của Vân): annotations/D2_can_ngu_canh.xlsx — nếu có. "Cần ngữ cảnh" = nhãn lượt 1
       (sheet Luot_1, chỉ đọc comment) khác nhãn lượt 2 (sheet Luot_2, đọc thêm title + mô tả)
@@ -245,7 +245,7 @@ def plot_d2(d2: pd.DataFrame):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--topics", default=str(ROOT / "results" / "topics" / "video_topics.csv"))
+    ap.add_argument("--topics", default=str(ROOT / "results" / "members" / "tho" / "topics" / "video_topics.csv"))
     ap.add_argument("--d1", default=str(ANNOT / "D1_kieu_implicit.xlsx"))
     ap.add_argument("--d2", default=str(ANNOT / "D2_can_ngu_canh.xlsx"))
     ap.add_argument("--tfidf_config", default=TFIDF_BASE)
