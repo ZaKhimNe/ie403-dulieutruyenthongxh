@@ -3,13 +3,13 @@
 Chạy hoàn toàn trên máy; chỉ lệnh dich gọi mạng, để TẢI model dịch lần đầu (không gửi bình luận đi đâu). Màn hình và so_lieu_*.md chỉ có SỐ, không có bình luận.
 Đặt file này vào src/ của repo, chạy từ thư mục gốc repo:
 
-  python src/van_gan_nhan.py tao          # tạo D1_kieu_implicit.xlsx, D2_can_ngu_canh.xlsx (chỉ có Lượt 1)
-  python src/van_gan_nhan.py dich         # thêm cột bản dịch tiếng Việt (model chạy trên máy) + sheet Huong_dan
-  python src/van_gan_nhan.py luot2        # gán xong Lượt 1 -> thêm sheet Luot_2 (có title + mô tả)
-  python src/van_gan_nhan.py kiemtra      # còn thiếu / sai ô nào
-  python src/van_gan_nhan.py phantich     # số liệu + biểu đồ giai đoạn A
-  python src/van_gan_nhan.py trongso --run_ts <EXP_ID của mình> --run_goc <EXP_ID baseline>   # giai đoạn B
-  python src/van_gan_nhan.py nop          # bản nộp: bỏ cột bình luận, chỉ còn ID + nhãn
+  python src/analysis/van_gan_nhan.py tao          # tạo D1_kieu_implicit.xlsx, D2_can_ngu_canh.xlsx (chỉ có Lượt 1)
+  python src/analysis/van_gan_nhan.py dich         # thêm cột bản dịch tiếng Việt (model chạy trên máy) + sheet Huong_dan
+  python src/analysis/van_gan_nhan.py luot2        # gán xong Lượt 1 -> thêm sheet Luot_2 (có title + mô tả)
+  python src/analysis/van_gan_nhan.py kiemtra      # còn thiếu / sai ô nào
+  python src/analysis/van_gan_nhan.py phantich     # số liệu + biểu đồ giai đoạn A
+  python src/analysis/van_gan_nhan.py trongso --run_ts <EXP_ID của mình> --run_goc <EXP_ID baseline>   # giai đoạn B
+  python src/analysis/van_gan_nhan.py nop          # bản nộp: bỏ cột bình luận, chỉ còn ID + nhãn
 
 Kết quả: analysis_local/van/ (có .gitignore riêng, không bị commit).
 """
@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/
 from data import ID_COL, load_train  # noqa: E402
 from metrics import HATE_CLASSES, macro_f1  # noqa: E402
 from summarize import RESULTS_DIR, ROOT  # noqa: E402

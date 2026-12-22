@@ -127,7 +127,7 @@ E4 chưa học đủ: loss cuối khoảng 0,82–0,89, nhiều run quanh 1,05 (
 - Thời gian mỗi run trên T4: XLM-R 14–19 phút, mDeBERTa 9–12 phút, E4 4–6 phút.
 - Run của Thơ bị ghi MEMBER = unknown.
 
-## 6. Phân tích sâu (script `src/analyze_results.py`, bảng trong `results/analysis/`)
+## 6. Phân tích sâu (script `src/analysis/analyze_results.py`, bảng trong `results/analysis/`)
 
 **Phát hiện chính:** model đoán theo chủ đề video nhiều hơn là hiểu từng bình luận.
 

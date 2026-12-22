@@ -4,10 +4,10 @@
 thuộc phần val của fold 0 (fold == 0 trong data/folds.csv).
 
 Ra:
-- results/vy/tables/A2_30cau_chung_ids.csv  (chỉ ID, để đối chiếu với Vân — không có câu)
+- results/members/vy/tables/A2_30cau_chung_ids.csv  (chỉ ID, để đối chiếu với Vân — không có câu)
 - annotations/A2_30cau_chung_Vy.xlsx        (có câu + tiêu đề, bị .gitignore; Vy tự gán, KHÔNG xem nhãn người khác)
 
-Chạy: python src/vy_30cau_chung.py   (không ghi đè file xlsx đã có, thêm --force để ghi đè)
+Chạy: python src/analysis/vy_30cau_chung.py   (không ghi đè file xlsx đã có, thêm --force để ghi đè)
 """
 from __future__ import annotations
 

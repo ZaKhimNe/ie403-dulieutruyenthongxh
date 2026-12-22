@@ -11,8 +11,8 @@ Làm riêng EN, IT, NL. Prior thông tin (informative Dirichlet) = số đếm t
 Thêm: từ CHỈ gặp ở explicit (>= 5 lần ở explicit, 0 lần ở no và implicit).
 
 Bảng chỉ chứa TỪ (không chứa câu).
-Ra: results/vy/tables/A3_logodds_<lang>.{csv,md}, A3_chi_o_explicit.*, figures/A3_logodds_<lang>.png
-Chạy: python src/vy_logodds.py [--xlmr_config "<exp|member|model|context|langs>"]
+Ra: results/members/vy/tables/A3_logodds_<lang>.{csv,md}, A3_chi_o_explicit.*, figures/A3_logodds_<lang>.png
+Chạy: python src/analysis/vy_logodds.py [--xlmr_config "<exp|member|model|context|langs>"]
 """
 from __future__ import annotations
 
@@ -136,7 +136,7 @@ def main():
     s = pd.DataFrame(summary)
     save_table(s, "A3_so_cau")
     print(s.to_string(index=False))
-    print("Đã ghi results/vy/tables/A3_*.")
+    print("Đã ghi results/members/vy/tables/A3_*.")
 
 
 if __name__ == "__main__":

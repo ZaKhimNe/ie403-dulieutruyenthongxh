@@ -7,8 +7,8 @@
 Lưu ý: baseline E0 ĐÃ dùng class_weight="balanced", nên hàng class_weight="balanced" trùng hệt baseline
 (không chạy lại, lấy số của baseline).
 
-Ra: results/vy/tables/A4_eda_chu_bi_che.*, A4_tfidf_hang.*, figures/A4_tfidf_hang.png
-Chạy: python src/vy_tfidf_rows.py [--rerun] [--only_table]
+Ra: results/members/vy/tables/A4_eda_chu_bi_che.*, A4_tfidf_hang.*, figures/A4_tfidf_hang.png
+Chạy: python src/analysis/vy_tfidf_rows.py [--rerun] [--only_table]
 """
 from __future__ import annotations
 

@@ -54,17 +54,37 @@ git commit -m "E1: xlm-roberta-large, folds 0,1"
 git push -u origin exp/<tên>
 ```
 
+## Chạy tests
+```bash
+pip install pytest
+pytest tests/ -v
+```
+
+Tests kiểm tra hàm chấm điểm (khớp với script BTC) và các hàm xử lý dữ liệu.
+
 ## Cấu trúc
 ```
-data/folds.csv              fold chuẩn (ID, video_id, fold)
-notebooks/01_eda.ipynb      EDA
-notebooks/02_...ipynb       tạo data/processed/
-notebooks/03_train_colab    chạy E1–E4 trên Colab
-src/data.py                 đọc dữ liệu, fold, input (comment, ngữ cảnh)
-src/metrics.py              macro-F1 giống script BTC (python src/metrics.py để tự kiểm tra)
-src/baseline_tfidf.py       E0
-src/train_transformer.py    E1–E4
-src/summarize.py            gom results/runs/*.json → bảng trung bình ± độ lệch chuẩn
+src/                        pipeline chính (không đổi chỗ, notebook Colab gọi trực tiếp)
+  data.py                   đọc dữ liệu, fold, input (comment, ngữ cảnh)
+  metrics.py                macro-F1 giống script BTC (python src/metrics.py để tự kiểm tra)
+  baseline_tfidf.py         E0
+  train_transformer.py      E1–E4
+  summarize.py              gom results/runs/*.json → bảng trung bình ± độ lệch chuẩn
+src/analysis/               script phân tích (chạy: python src/analysis/<tên>.py)
+  analyze_results.py        bảng phân tích → results/analysis/
+  error_analysis.py         phân tích lỗi 1 cấu hình → analysis_local/ (không commit)
+  plot_results.py           vẽ biểu đồ từ results/runs
+  van_gan_nhan.py           phần Vân: gán nhãn D1/D2, trọng số lớp
+  vy_*.py                   phần Vy: nhãn theo video, log-odds, TF-IDF, M0/M4
+notebooks/                  01 EDA · 02 tạo data/processed/ · 03 chạy E1–E4 trên Colab
+data/folds.csv              fold chuẩn (ID, video_id, fold) — không sửa
 evaluation/                 script chấm chính thức của BTC (nguyên bản)
-results/runs, results/preds mỗi (fold, seed) 1 json + 1 csv
+tests/                      unit tests (pytest)
+docs/                       IE403_context.md (ghi chép chung của nhóm)
+experiments/README.md       danh sách thí nghiệm
+results/runs, preds, probs  mỗi (fold, seed) 1 json + 1 csv
+results/analysis/           bảng do analyze_results.py tạo
+results/members/{tho,van,vy}/  kết quả riêng của từng người
+local/                      CHỈ trên máy, bị .gitignore: zip dữ liệu, xlsx gán nhãn, báo cáo docx/pdf
+CLAUDE.md                   hướng dẫn cho AI assistants
 ```

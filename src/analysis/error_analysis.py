@@ -7,8 +7,8 @@ Script lấy mọi file results/preds/<cấu hình>__f<0-4>__s*.csv, chỉ giữ
 FA: lấy run fold "full" nếu có (E0), không thì bầu chọn qua mọi run fold.
 
 Ví dụ:
-    python src/error_analysis.py --run E0__khiem__tfidf_lr__none__EN-IT-NL
-    python src/error_analysis.py --run <cấu hình thắng> --compare E0__khiem__tfidf_lr__none__EN-IT-NL
+    python src/analysis/error_analysis.py --run E0__khiem__tfidf_lr__none__EN-IT-NL
+    python src/analysis/error_analysis.py --run <cấu hình thắng> --compare E0__khiem__tfidf_lr__none__EN-IT-NL
 
 Đầu ra trong analysis_local/<cấu hình>/ (thư mục tự có .gitignore = *, KHÔNG commit, KHÔNG gửi ra ngoài nhóm):
     numbers.md            chỉ có số (ma trận nhầm lẫn, tỉ lệ sai theo độ dài, so sánh) -> dùng cho báo cáo
@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/
 from data import ID_COL, load_fa_dev, load_train  # noqa: E402
 from metrics import HATE_CLASSES, macro_f1  # noqa: E402
 from summarize import RESULTS_DIR, ROOT  # noqa: E402

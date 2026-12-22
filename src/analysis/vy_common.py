@@ -1,6 +1,6 @@
 """Hàm dùng chung cho các script phần việc của Vy (src/vy_*.py).
 
-Quy tắc: mọi bảng/hình ghi ra results/vy/ CHỈ chứa ID, nhãn, số liệu, từ đơn lẻ — KHÔNG chứa câu bình luận.
+Quy tắc: mọi bảng/hình ghi ra results/members/vy/ CHỈ chứa ID, nhãn, số liệu, từ đơn lẻ — KHÔNG chứa câu bình luận.
 File có câu bình luận (bài gán nhãn) chỉ ghi dạng .xlsx (bị .gitignore) và không đưa lên công cụ online.
 """
 from __future__ import annotations
@@ -11,13 +11,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-SRC = Path(__file__).resolve().parent
+SRC = Path(__file__).resolve().parents[1]  # src/
 ROOT = SRC.parent
 sys.path.insert(0, str(SRC))
 from data import load_fa_dev, load_train  # noqa: E402,F401
 from metrics import HATE_CLASSES, f1_per_class, macro_f1  # noqa: E402,F401
 
-OUT = ROOT / "results" / "vy"
+OUT = ROOT / "results" / "members" / "vy"
 TABLES = OUT / "tables"
 FIGS = OUT / "figures"
 PROBS_DIR = ROOT / "results" / "probs"

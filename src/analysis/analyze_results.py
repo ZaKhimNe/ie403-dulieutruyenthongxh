@@ -5,7 +5,7 @@ so TF-IDF với XLM-R trên từng câu, độ ổn định theo seed.
 Đầu ra  : results/analysis/*.csv (chỉ số liệu + ID, KHÔNG có text) và in tóm tắt.
           results/analysis/_examples_PRIVATE.csv có comment thật -> bị .gitignore (*.csv ngoài preds), KHÔNG commit.
 
-Chạy: python src/analyze_results.py
+Chạy: python src/analysis/analyze_results.py
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import f1_score
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 OUT = ROOT / "results" / "analysis"
 CLASSES = ["no", "yes_explicit", "yes_implicit"]

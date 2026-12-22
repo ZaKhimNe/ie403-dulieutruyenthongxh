@@ -8,3 +8,5 @@ transformers>=4.40
 sentencepiece          # tokenizer của mdeberta-v3
 protobuf
 nbstripout             # tự xoá output notebook khi commit: chạy `nbstripout --install` 1 lần sau khi clone
+openpyxl               # đọc/ghi file .xlsx gán nhãn (src/analysis/vy_30cau_chung.py, van_gan_nhan.py)
+pytest                 # chạy tests/

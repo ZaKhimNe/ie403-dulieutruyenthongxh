@@ -12,8 +12,8 @@ M4: p = w·p_TFIDF + (1−w)·p_XLMR (XLM-R: trung bình xác suất 3 seed). Ch
       (sheet Luot_1, chỉ đọc comment) khác nhãn lượt 2 (sheet Luot_2, đọc thêm title + mô tả)
     Các câu D1 đều có nhãn thật yes_implicit nên macro-F1 vô nghĩa: để trống, đọc cột do_chinh_xac (= recall implicit).
 
-Ra: results/vy/tables/B_M0_chinh_nguong.*, B_M4_ensemble.*, B_D2_tap_con.*, figures/B_D2_tap_con.png
-Chạy: python src/vy_phase_b.py [--topics PATH] [--d1 PATH] [--d2 PATH] [--tfidf_config ...]
+Ra: results/members/vy/tables/B_M0_chinh_nguong.*, B_M4_ensemble.*, B_D2_tap_con.*, figures/B_D2_tap_con.png
+Chạy: python src/analysis/vy_phase_b.py [--topics PATH] [--d1 PATH] [--d2 PATH] [--tfidf_config ...]
 """
 from __future__ import annotations
 

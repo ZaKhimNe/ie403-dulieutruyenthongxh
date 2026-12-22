@@ -4,8 +4,8 @@ Với từng ngôn ngữ: tỉ lệ cặp bình luận CÙNG video có CÙNG nh�
 Kiểm định hoán vị: xáo nhãn B 1.000 lần trong cùng ngôn ngữ, giữ nguyên video của từng bình luận.
 p = (1 + #{tỉ lệ khi xáo >= tỉ lệ thật}) / (1 + 1000)   (một phía).
 
-Ra: results/vy/tables/A1_nhan_theo_video.{csv,md}, results/vy/figures/A1_nhan_theo_video.png
-Chạy: python src/vy_video_labels.py [--n_perm 1000] [--seed 0]
+Ra: results/members/vy/tables/A1_nhan_theo_video.{csv,md}, results/members/vy/figures/A1_nhan_theo_video.png
+Chạy: python src/analysis/vy_video_labels.py [--n_perm 1000] [--seed 0]
 """
 from __future__ import annotations
 
@@ -65,7 +65,7 @@ def main():
     ax.legend(fontsize=8)
     fig.tight_layout()
     fig.savefig(FIGS / "A1_nhan_theo_video.png", dpi=150)
-    print("Đã ghi results/vy/tables/A1_nhan_theo_video.* và figures/A1_nhan_theo_video.png")
+    print("Đã ghi results/members/vy/tables/A1_nhan_theo_video.* và figures/A1_nhan_theo_video.png")
 
 
 if __name__ == "__main__":

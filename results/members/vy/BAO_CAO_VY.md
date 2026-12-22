@@ -16,7 +16,7 @@
 
 ### A1. Nhãn B có tụ theo video không?
 
-**Cách làm** (`src/vy_video_labels.py`):
+**Cách làm** (`src/analysis/vy_video_labels.py`):
 - Với từng ngôn ngữ, đo tỉ lệ cặp bình luận cùng video có cùng nhãn B: Σ_video Σ_nhãn C(n_vk, 2) / Σ_video C(n_v, 2).
 - Xáo nhãn B 1.000 lần trong cùng ngôn ngữ, giữ nguyên video của từng bình luận.
 - p = (1 + số lần xáo ≥ thật) / 1.001.
@@ -56,7 +56,7 @@
 
 ### A3. Từ đặc trưng (log-odds có prior Dirichlet)
 
-**Cách làm** (`src/vy_logodds.py`, theo Monroe et al. 2008, phương trình 16, 22, 23):
+**Cách làm** (`src/analysis/vy_logodds.py`, theo Monroe et al. 2008, phương trình 16, 22, 23):
 - Làm riêng EN, IT, NL. Tách từ là chuỗi chữ cái ≥ 2 ký tự, viết thường. Chỉ giữ từ có tổng số đếm ≥ 3.
 - Prior thông tin: α_w = số lần từ w xuất hiện trong toàn bộ bình luận cùng ngôn ngữ.
 - Thước đo z = δ̂/σ̂. Mỗi phía lấy top 20 theo z. |z| > 1,96 được đánh dấu là có ý nghĩa (cột `co_y_nghia`).
@@ -130,7 +130,7 @@ Top 10 từ mỗi phía; con số trong ngoặc là số từ có |z| > 1,96 tro
 
 ### M0. Chỉnh ngưỡng
 
-**Cách làm** (`src/vy_phase_b.py`):
+**Cách làm** (`src/analysis/vy_phase_b.py`):
 - Cộng hằng số c vào p_implicit rồi lấy argmax. Lưới c từ −0,50 đến 0,50, bước 0,01.
 - Chọn c theo macro-F1 (thước đo chính thức) ở fold 0 rồi áp sang fold 1, và ngược lại.
 - Bảng ghi trung bình của 2 chiều; chi tiết ở `tables/B_M0_chinh_nguong.md`.
@@ -347,9 +347,9 @@ Top 10 từ mỗi phía; con số trong ngoặc là số từ có |z| > 1,96 tro
 ## Tệp và cách chạy lại (ở gốc repo, CPU)
 
 ```
-python src/vy_video_labels.py     # A1
-python src/vy_30cau_chung.py      # A2: chọn 30 ID, tạo file gán nhãn
-python src/vy_tfidf_rows.py       # A4: EDA + các hàng TF-IDF × 5 fold + bảng
-python src/vy_logodds.py          # A3
-python src/vy_phase_b.py          # M0, M4, Đ2
+python src/analysis/vy_video_labels.py     # A1
+python src/analysis/vy_30cau_chung.py      # A2: chọn 30 ID, tạo file gán nhãn
+python src/analysis/vy_tfidf_rows.py       # A4: EDA + các hàng TF-IDF × 5 fold + bảng
+python src/analysis/vy_logodds.py          # A3
+python src/analysis/vy_phase_b.py          # M0, M4, Đ2
 ```

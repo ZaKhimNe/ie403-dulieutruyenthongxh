@@ -3,9 +3,9 @@
 Chỉ đọc results/runs/*.json (không cần dữ liệu gốc). Chạy sau: git pull.
 
 Ví dụ:
-    python src/plot_results.py --exp E0,E1 --folds 0,1          # so cấu hình, cùng tập fold
-    python src/plot_results.py --exp E0,E1,E2 --folds 0,1,2,3,4  # con số chính thức 5 fold
-    python src/plot_results.py --e4 --folds 0,1                  # E4: train 1 ngôn ngữ vs gộp (dòng E1 XLM-R)
+    python src/analysis/plot_results.py --exp E0,E1 --folds 0,1          # so cấu hình, cùng tập fold
+    python src/analysis/plot_results.py --exp E0,E1,E2 --folds 0,1,2,3,4  # con số chính thức 5 fold
+    python src/analysis/plot_results.py --e4 --folds 0,1                  # E4: train 1 ngôn ngữ vs gộp (dòng E1 XLM-R)
 
 Đầu ra: results/figures/<tên>.png + .md (chỉ có điểm, được commit nếu nhóm muốn).
 """
@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/
 from summarize import CONFIG_KEYS, RESULTS_DIR, load_runs  # noqa: E402
 
 LANGS = ["EN", "IT", "NL", "FA"]
