@@ -12,7 +12,9 @@ Loại tăng cường (cột aug_type):
        cho MỌI lớp: nếu chỉ đổi ở câu hate, model sẽ học "từ danh tính = hate" (Sen et al. 2022)
 Lớp thiểu số = yes_implicit, yes_explicit.
 Mô hình dịch: facebook/nllb-200-distilled-600M (CC-BY-NC 4.0), beam 4, chạy trên máy -> dữ liệu không ra ngoài.
-Bỏ bản dịch rỗng, trùng câu gốc, hoặc dài/ngắn bất thường (tỉ lệ số từ ngoài [0.5, 2]).
+Dịch TỪNG CÂU rồi ghép (NLLB hay bỏ mất câu ở đoạn dài); emoji bị mất được gắn lại cuối câu.
+Bỏ bản dịch rỗng, trùng câu gốc, hoặc dài/ngắn bất thường (tỉ lệ số từ ngoài [0.7, 1.5]).
+Nếu tải model bị treo ở bước chuyển safetensors: đặt HF_HUB_OFFLINE=1 sau khi đã tải xong lần đầu.
 
 Ví dụ:
     python src/augment.py                 # GPU nếu có; khoảng 20–30 phút trên GPU 6 GB
@@ -26,6 +28,7 @@ import random
 import re
 import sys
 import time
+import unicodedata
 from pathlib import Path
 
 import pandas as pd
@@ -90,6 +93,41 @@ def translate(texts, src, tgt, tok, model, device, batch, max_len):
     return out
 
 
+_SPLIT = re.compile(r"(?<=[.!?…])\s+|\n+")
+
+
+def emojis(text: str) -> str:
+    return "".join(ch for ch in text if unicodedata.category(ch) == "So")
+
+
+def back_translate(texts, lang, piv, tok, model, device, batch, max_len):
+    """Dịch ngược TỪNG CÂU rồi ghép lại: NLLB hay bỏ mất câu khi gặp đoạn nhiều câu.
+    Đoạn không có chữ cái (chỉ emoji/dấu) giữ nguyên; emoji bị mất thì gắn lại cuối câu."""
+    segs, owner = [], []
+    for k, t in enumerate(texts):
+        for sgm in (x.strip() for x in _SPLIT.split(t)):
+            if sgm:
+                segs.append(sgm)
+                owner.append(k)
+    todo = [i for i, sgm in enumerate(segs) if any(ch.isalpha() for ch in sgm)]
+    mid = translate([segs[i] for i in todo], lang, piv, tok, model, device, batch, max_len)
+    back = translate(mid, piv, lang, tok, model, device, batch, max_len)
+    out_seg = list(segs)
+    for i, b in zip(todo, back):
+        out_seg[i] = b
+    out = [[] for _ in texts]
+    for k, b in zip(owner, out_seg):
+        out[k].append(b)
+    res = []
+    for t, parts in zip(texts, out):
+        s = " ".join(parts).strip()
+        e = emojis(t)
+        if e and not emojis(s):
+            s = f"{s} {e}"
+        res.append(s)
+    return res
+
+
 def eda(text: str, rng: random.Random, alpha: float = 0.1) -> str:
     w = text.split()
     if len(w) < 3:
@@ -106,7 +144,7 @@ def ok(src: str, aug: str) -> bool:
     if not aug or aug.strip().lower() == src.strip().lower():
         return False
     r = len(aug.split()) / max(len(src.split()), 1)
-    return 0.5 <= r <= 2.0
+    return 0.7 <= r <= 1.5  # chặt hơn để loại bản dịch mất ý (mất câu -> có thể đổi nhãn)
 
 
 def main():
@@ -146,8 +184,7 @@ def main():
         src = g["yt_comment"].tolist()
         for k, piv in enumerate(PIVOTS[lang], start=1):
             t0 = time.time()
-            mid = translate(src, lang, piv, tok, model, device, a.batch, a.max_len)
-            back = translate(mid, piv, lang, tok, model, device, a.batch, a.max_len)
+            back = back_translate(src, lang, piv, tok, model, device, a.batch, a.max_len)
             rows += [{ID_COL: i, "aug_type": f"bt{k}", "aug_text": b} for i, s, b in zip(g[ID_COL], src, back) if ok(s, b)]
             print(f"  {lang} -> {piv} -> {lang}: {len(src)} câu, {time.time() - t0:.0f}s", flush=True)
     if "eda" in types:
