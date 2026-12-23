@@ -68,7 +68,8 @@ src/                        pipeline chính (không đổi chỗ, notebook Colab
   data.py                   đọc dữ liệu, fold, input (comment, ngữ cảnh)
   metrics.py                macro-F1 giống script BTC (python src/metrics.py để tự kiểm tra)
   baseline_tfidf.py         E0
-  train_transformer.py      E1–E4
+  train_transformer.py      E1–E4 (+ --augment: thêm dữ liệu tăng cường cho fold train)
+  augment.py                sinh data/processed/aug.csv: dịch ngược (NLLB), EDA, đổi từ danh tính (counterfactual)
   summarize.py              gom results/runs/*.json → bảng trung bình ± độ lệch chuẩn
 src/analysis/               script phân tích (chạy: python src/analysis/<tên>.py)
   analyze_results.py        bảng phân tích → results/analysis/

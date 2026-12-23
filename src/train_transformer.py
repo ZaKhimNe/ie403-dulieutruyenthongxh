@@ -6,6 +6,10 @@
 - Input: cặp (comment, ngữ cảnh), truncation="only_second" -> chỉ cắt ngữ cảnh, giữ nguyên comment.
 - Ghi results/runs/<run_id>.json + results/preds/<run_id>.csv + results/probs/<run_id>.csv (xác suất, cho ensemble). --limit N: chạy thử, ghi vào results/smoke/.
 - Không lưu checkpoint (tiết kiệm Drive). mdeberta-v3: nếu --fp16 ra loss NaN thì chạy lại KHÔNG có --fp16.
+- --augment bt1 | bt1,bt2,eda | cf: thêm bản tăng cường từ data/processed/aug.csv (sinh bằng src/augment.py),
+  CHỈ lấy câu nguồn thuộc fold train (bản sao cùng video với câu gốc -> không rò sang fold chấm).
+  bt*/eda: thêm vào lớp thiểu số cho tới khi bằng lớp lớn nhất, mỗi câu nguồn tối đa 1 bản, loại chọn ngẫu nhiên.
+  cf: thêm mọi bản đổi từ danh tính (mọi lớp, giữ nhãn).
 
 Smoke test (CPU):
   python src/train_transformer.py --model distilbert-base-multilingual-cased --folds 0 --seeds 42 --epochs 1 --max_len 64 --limit 64
@@ -29,7 +33,7 @@ from transformers import (AutoModelForSequenceClassification, AutoTokenizer, Dat
 from transformers.utils import logging as hf_logging
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from data import CONTEXTS, TRAIN_LANGS, get_inputs, id2label, load_fa_dev, load_train, parse_list  # noqa: E402
+from data import CONTEXTS, TRAIN_LANGS, data_dir, get_inputs, id2label, load_fa_dev, load_train, parse_list  # noqa: E402
 from metrics import run_scores, warn_single_class  # noqa: E402
 from summarize import ROOT, make_run_id, save_run  # noqa: E402
 
@@ -66,6 +70,23 @@ def make_loader(rows, labels, tok, batch_size, shuffle, seed=0):
     g = torch.Generator().manual_seed(seed)
     return DataLoader(items, batch_size=batch_size, shuffle=shuffle, generator=g,
                       collate_fn=DataCollatorWithPadding(tok))
+
+
+def pick_augment(aug: pd.DataFrame, tr: pd.DataFrame, types: list[str], seed: int) -> list[int]:
+    """Chỉ số dòng (vị trí) trong aug được thêm vào train của fold này. Chỉ lấy câu nguồn thuộc tr."""
+    cand = aug[aug["StereoQueerEval_id"].isin(tr["StereoQueerEval_id"])]
+    if types == ["cf"]:
+        return cand.index.tolist()
+    rng = np.random.default_rng(seed)
+    counts = tr["label_str"].value_counts()
+    picked = []
+    for lab, n in counts.items():
+        need = int(counts.max() - n)
+        by_src = cand[cand["label_str"] == lab].groupby("StereoQueerEval_id").groups  # nguồn -> các bản
+        srcs = sorted(by_src)
+        rng.shuffle(srcs)
+        picked += [int(rng.choice(by_src[s])) for s in srcs[:need]]  # mỗi nguồn tối đa 1 bản, loại ngẫu nhiên
+    return sorted(picked)
 
 
 # ---------------------------------------------------------------- train / predict
@@ -151,6 +172,8 @@ def main():
     ap.add_argument("--eval_batch", type=int, default=32)
     ap.add_argument("--log_every", type=int, default=100)
     ap.add_argument("--data_dir", default=None, help="mặc định data/processed hoặc biến SQE_DATA_DIR")
+    ap.add_argument("--augment", default=None, help="loại tăng cường: bt1 | bt1,bt2,eda | cf (xem docstring)")
+    ap.add_argument("--aug_file", default=None, help="mặc định <data_dir>/aug.csv")
     a = ap.parse_args()
 
     langs, folds, seeds = parse_list(a.train_langs), parse_list(a.folds, int), parse_list(a.seeds, int)
@@ -172,6 +195,20 @@ def main():
     rows_all, trunc_rate = encode(tok, *get_inputs(all_train, a.context), a.max_len, "train EN/IT/NL")
     rows_fa, trunc_fa = encode(tok, *get_inputs(fa, a.context), a.max_len, "FA dev")
     hparams = f"len{a.max_len}_lr{a.lr:g}_ep{a.epochs}_bs{a.batch}x{a.grad_accum}_wu{a.warmup:g}" + ("_fp16" if a.fp16 else "")
+    aug_types = parse_list(a.augment) if a.augment else []
+    aug, rows_aug = None, []
+    if aug_types:
+        assert aug_types == ["cf"] or "cf" not in aug_types, "cf chạy riêng, không gộp với bt/eda"
+        aug = pd.read_csv(a.aug_file or data_dir(a.data_dir) / "aug.csv", dtype=str, keep_default_na=False)
+        aug = aug[aug["aug_type"].isin(aug_types)]
+        missing = set(aug_types) - set(aug["aug_type"])
+        assert not missing, f"aug.csv thiếu loại {missing}: chạy src/augment.py"
+        # mỗi bản tăng cường mang theo fold, ngôn ngữ, nhãn, ngữ cảnh của câu gốc; chỉ thay nội dung comment
+        aug = aug.merge(all_train.drop(columns=["yt_comment"]), on="StereoQueerEval_id",
+                        validate="many_to_one").reset_index(drop=True)
+        aug["yt_comment"] = aug["aug_text"]
+        rows_aug, _ = encode(tok, *get_inputs(aug, a.context), a.max_len, f"augment {a.augment}")
+        hparams += "_aug-" + "+".join(aug_types)
 
     for fold in folds:
         tr_idx = np.flatnonzero((all_train["fold"] != fold).to_numpy() & all_train["lang"].isin(langs).to_numpy())
@@ -184,10 +221,13 @@ def main():
         for seed in seeds:
             t0 = time.time()
             set_seed(seed)
-            print(f"\n=== fold {fold} | seed {seed} | train {len(tr_idx)} | chấm {len(te_idx)} + FA {len(fa)} ===", flush=True)
+            ag_idx = pick_augment(aug, all_train.iloc[tr_idx], aug_types, seed) if aug_types else []
+            print(f"\n=== fold {fold} | seed {seed} | train {len(tr_idx)} + tăng cường {len(ag_idx)} | "
+                  f"chấm {len(te_idx)} + FA {len(fa)} ===", flush=True)
             model = AutoModelForSequenceClassification.from_pretrained(
                 a.model, num_labels=len(i2l), id2label=i2l, label2id=l2i).to(device)
-            loader = make_loader([rows_all[i] for i in tr_idx], all_train["label_B"].iloc[tr_idx], tok,
+            labels = list(all_train["label_B"].iloc[tr_idx]) + (list(aug["label_B"].iloc[ag_idx]) if aug_types else [])
+            loader = make_loader([rows_all[i] for i in tr_idx] + [rows_aug[i] for i in ag_idx], pd.Series(labels), tok,
                                  a.batch, shuffle=True, seed=seed)
             losses = train_one(model, loader, a, device)
             prob_te = predict(model, [rows_all[i] for i in te_idx], tok, device, a.eval_batch, a.fp16)
@@ -201,6 +241,7 @@ def main():
                    "train_langs": ",".join(langs), "fold": fold, "seed": seed, "hparams": hparams, **scores,
                    "max_len": a.max_len, "lr": a.lr, "epochs": a.epochs, "batch": a.batch, "grad_accum": a.grad_accum,
                    "warmup": a.warmup, "fp16": bool(a.fp16 and device.type == "cuda"), "limit": a.limit,
+                   "augment": a.augment, "n_aug": int(len(ag_idx)),
                    "n_train": int(len(tr_idx)), "n_eval": int(len(te_idx)), "truncation_rate": round(trunc_rate, 4), "truncation_rate_FA": round(trunc_fa, 4),
                    "train_loss_per_epoch": losses, "single_class_warning": bool(single), "device": str(device),
                    "time_sec": round(time.time() - t0, 1)}

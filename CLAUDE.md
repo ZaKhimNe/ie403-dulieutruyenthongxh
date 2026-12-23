@@ -18,7 +18,8 @@ src/                          # Core Python modules
   data.py                     # Data loading, fold handling, input construction
   metrics.py                  # Scoring (macro-F1, matches official BTC script)
   baseline_tfidf.py           # E0: TF-IDF + LogisticRegression baseline
-  train_transformer.py        # E1-E4: Fine-tune transformers (5-fold CV)
+  train_transformer.py        # E1-E4: Fine-tune transformers (5-fold CV); --augment adds aug.csv rows to train folds only
+  augment.py                  # Builds data/processed/aug.csv (back-translation, EDA, identity-swap counterfactuals); gitignored output
   summarize.py                # Aggregate results into summary tables
   analysis/                   # Analysis scripts, run as python src/analysis/<name>.py
     analyze_results.py        # Detailed error analysis -> results/analysis/
