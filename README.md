@@ -76,6 +76,7 @@ src/analysis/               script phân tích (chạy: python src/analysis/<tê
   plot_results.py           vẽ biểu đồ từ results/runs
   van_gan_nhan.py           phần Vân: gán nhãn D1/D2, trọng số lớp
   vy_*.py                   phần Vy: nhãn theo video, log-odds, TF-IDF, M0/M4
+  tho_train_transformer.py  phần Thơ: bản train ghi thêm dynamics (data map) và --class_weight
 notebooks/                  01 EDA · 02 tạo data/processed/ · 03 chạy E1–E4 trên Colab
 data/folds.csv              fold chuẩn (ID, video_id, fold) — không sửa
 evaluation/                 script chấm chính thức của BTC (nguyên bản)

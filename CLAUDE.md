@@ -26,6 +26,7 @@ src/                          # Core Python modules
     plot_results.py           # Plots from results/runs
     van_gan_nhan.py           # Van: D1/D2 annotation, class weights
     vy_*.py                   # Vy: video labels, log-odds, TF-IDF rows, M0/M4
+    tho_train_transformer.py  # Tho: training variant that also logs training dynamics (data map) and --class_weight
 
 notebooks/                    # Jupyter notebooks (outputs auto-stripped)
   01_eda.ipynb               # Exploratory data analysis
