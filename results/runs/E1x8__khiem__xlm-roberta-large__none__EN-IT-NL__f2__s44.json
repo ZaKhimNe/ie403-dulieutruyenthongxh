@@ -1,0 +1,93 @@
+{
+  "run_id": "E1x8__khiem__xlm-roberta-large__none__EN-IT-NL__f2__s44",
+  "exp_id": "E1x8",
+  "member": "khiem",
+  "model": "FacebookAI/xlm-roberta-large",
+  "context": "none",
+  "train_langs": "EN,IT,NL",
+  "fold": 2,
+  "seed": 44,
+  "hparams": "len256_lr1e-05_ep8_bs8x2_wu0.1_fp16",
+  "macro_f1": 0.6086748152710978,
+  "f1_no": 0.7703318152244633,
+  "f1_yes_explicit": 0.6426799007444168,
+  "f1_yes_implicit": 0.413012729844413,
+  "macro_f1_EN": 0.5989599371743916,
+  "macro_f1_IT": 0.6364550597108737,
+  "macro_f1_NL": 0.5905223837955104,
+  "confusion": [
+    [
+      592,
+      47,
+      100
+    ],
+    [
+      66,
+      259,
+      94
+    ],
+    [
+      140,
+      81,
+      146
+    ]
+  ],
+  "pred_classes": [
+    "no",
+    "yes_explicit",
+    "yes_implicit"
+  ],
+  "macro_f1_FA": 0.6145909645909645,
+  "FA_f1_no": 0.7238095238095238,
+  "FA_f1_yes_explicit": 0.6071428571428571,
+  "FA_f1_yes_implicit": 0.5128205128205128,
+  "FA_confusion": [
+    [
+      38,
+      8,
+      7
+    ],
+    [
+      8,
+      17,
+      5
+    ],
+    [
+      6,
+      1,
+      10
+    ]
+  ],
+  "FA_pred_classes": [
+    "no",
+    "yes_explicit",
+    "yes_implicit"
+  ],
+  "max_len": 256,
+  "lr": 1e-05,
+  "epochs": 8,
+  "batch": 8,
+  "grad_accum": 2,
+  "warmup": 0.1,
+  "fp16": true,
+  "limit": null,
+  "n_train": 6101,
+  "n_eval": 1525,
+  "truncation_rate": 0.0088,
+  "truncation_rate_FA": 0.0,
+  "train_loss_per_epoch": [
+    1.0797,
+    0.9949,
+    0.8319,
+    0.7041,
+    0.5608,
+    0.4409,
+    0.3543,
+    0.3036
+  ],
+  "single_class_warning": false,
+  "device": "cuda",
+  "time_sec": 1631.7,
+  "git_commit": "7256f3e",
+  "finished_at": "2026-12-23T02:52:09"
+}
