@@ -97,6 +97,7 @@ pytest tests/ -v
 Tests are in `tests/` directory. Key test files:
 - `test_metrics.py`: Tests for scoring functions (must match official BTC script)
 - `test_data.py`: Tests for data loading utilities
+- `test_augment.py`: Augmentation picking per fold (no leakage, class balance, determinism), identity swap, sentence-level back-translation (synthetic data only)
 
 The scoring tests include randomized comparison against the official evaluation script.
 

@@ -45,8 +45,15 @@ class TestMacroF1:
         assert abs(score - 2 / 9) < 1e-6
 
     def test_empty_inputs(self):
-        """Empty inputs should return 0.0 (zero_division=0)."""
-        assert macro_f1([], []) == 0.0
+        """Input rỗng: phải xử lý y hệt script BTC (sklearn >= 1.x báo ValueError, bản cũ trả 0.0)."""
+        from sklearn.metrics import f1_score
+        try:
+            expected = f1_score([], [], labels=HATE_CLASSES, average="macro", zero_division=0)
+        except ValueError:
+            with pytest.raises(ValueError):
+                macro_f1([], [])
+        else:
+            assert macro_f1([], []) == expected
 
     def test_single_class_data(self):
         """Data with only one class."""
