@@ -15,6 +15,8 @@ Mô hình dịch: facebook/nllb-200-distilled-600M (CC-BY-NC 4.0), beam 4, chạ
 Dịch TỪNG CÂU rồi ghép (NLLB hay bỏ mất câu ở đoạn dài); emoji bị mất được gắn lại cuối câu.
 Bỏ bản dịch rỗng, trùng câu gốc, hoặc dài/ngắn bất thường (tỉ lệ số từ ngoài [0.7, 1.5]).
 Nếu tải model bị treo ở bước chuyển safetensors: đặt HF_HUB_OFFLINE=1 sau khi đã tải xong lần đầu.
+Mỗi lượt dịch ngược (ngôn ngữ, trung gian) được lưu vào <data_dir>/aug_cache/ (gitignored): bị ngắt giữa chừng
+thì chạy lại sẽ bỏ qua các lượt đã xong. Đổi cách dịch (beam, tách câu...) thì xoá thư mục này.
 
 Ví dụ:
     python src/augment.py                 # GPU nếu có; khoảng 20–30 phút trên GPU 6 GB
@@ -24,6 +26,7 @@ Ví dụ:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import random
 import re
 import sys
@@ -34,6 +37,7 @@ from pathlib import Path
 import pandas as pd
 import torch
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+from transformers.utils import logging as hf_logging
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from data import ID_COL, data_dir, load_train  # noqa: E402
@@ -128,6 +132,20 @@ def back_translate(texts, lang, piv, tok, model, device, batch, max_len):
     return res
 
 
+def cached(path: Path, ids: list[str], src: list[str], run) -> list[str]:
+    """Trả kết quả đã lưu ở path nếu đúng danh sách ID và câu nguồn (so bằng md5), không thì gọi run() rồi lưu."""
+    h = [hashlib.md5(s.encode("utf-8")).hexdigest() for s in src]
+    if path.exists():
+        c = pd.read_csv(path, dtype=str, keep_default_na=False)
+        if c[ID_COL].tolist() == ids and c["src_md5"].tolist() == h:
+            print(f"  (dùng cache {path.name})", flush=True)
+            return c["back"].tolist()
+    back = run()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame({ID_COL: ids, "src_md5": h, "back": back}).to_csv(path, index=False)
+    return back
+
+
 def eda(text: str, rng: random.Random, alpha: float = 0.1) -> str:
     w = text.split()
     if len(w) < 3:
@@ -177,14 +195,20 @@ def main():
         model = AutoModelForSeq2SeqLM.from_pretrained(
             a.model, dtype=torch.float16 if device.type == "cuda" else torch.float32,
             use_safetensors=False).to(device).eval()  # repo chỉ có .bin; tránh tải thêm bản safetensors
+        hf_logging.set_verbosity_error()  # bỏ cảnh báo max_length/max_new_tokens lặp lại ở mỗi batch
 
+    cache_dir = data_dir(a.data_dir) / "aug_cache"
     for lang, g in df.groupby("lang"):
         if "bt" not in types:
             break
         src = g["yt_comment"].tolist()
         for k, piv in enumerate(PIVOTS[lang], start=1):
             t0 = time.time()
-            back = back_translate(src, lang, piv, tok, model, device, a.batch, a.max_len)
+            run = lambda: back_translate(src, lang, piv, tok, model, device, a.batch, a.max_len)  # noqa: E731
+            if a.limit:  # chạy thử: không đụng cache của lần chạy đầy đủ
+                back = run()
+            else:
+                back = cached(cache_dir / f"{lang}_{piv}__{a.model.split('/')[-1]}.csv", g[ID_COL].tolist(), src, run)
             rows += [{ID_COL: i, "aug_type": f"bt{k}", "aug_text": b} for i, s, b in zip(g[ID_COL], src, back) if ok(s, b)]
             print(f"  {lang} -> {piv} -> {lang}: {len(src)} câu, {time.time() - t0:.0f}s", flush=True)
     if "eda" in types:

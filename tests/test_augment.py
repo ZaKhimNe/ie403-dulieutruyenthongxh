@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 pytest.importorskip("torch")
-from augment import back_translate, identity_swap  # noqa: E402
+from augment import back_translate, cached, identity_swap  # noqa: E402
 from train_transformer import pick_augment  # noqa: E402
 
 
@@ -92,3 +92,20 @@ def test_back_translate_keeps_every_sentence_and_emoji():
     assert out[1] == "😂😂"                       # đoạn không có chữ: giữ nguyên, không gửi đi dịch
     assert out[2] == "A B"
     assert calls[0] == ["one.", "two!", "three 😂", "a", "b"]
+
+
+def test_cached_reuses_only_matching_pass(tmp_path):
+    """Lượt dịch đã lưu được dùng lại khi đúng ID + câu nguồn (kể cả xuống dòng, emoji, chuỗi rỗng); khác thì dịch lại."""
+    p = tmp_path / "EN_DE.csv"
+    ids, src = ["a", "b", "c"], ["x 😂\ny", "z, \"q\"", ""]
+    n = []
+
+    def run(tag, k=3):
+        n.append(tag)
+        return [f"{tag}{i}" for i in range(k)]
+
+    assert cached(p, ids, src, lambda: run("v1")) == ["v10", "v11", "v12"]
+    assert cached(p, ids, src, lambda: run("v2")) == ["v10", "v11", "v12"]          # lấy từ cache
+    assert cached(p, ids, ["x", "z", ""], lambda: run("v3")) == ["v30", "v31", "v32"]  # câu nguồn đổi
+    assert cached(p, ids[:2], ["x", "z"], lambda: run("v4", 2)) == ["v40", "v41"]       # danh sách ID đổi
+    assert n == ["v1", "v3", "v4"]
