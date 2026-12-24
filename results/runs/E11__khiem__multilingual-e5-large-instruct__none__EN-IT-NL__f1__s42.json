@@ -1,0 +1,102 @@
+{
+  "run_id": "E11__khiem__multilingual-e5-large-instruct__none__EN-IT-NL__f1__s42",
+  "exp_id": "E11",
+  "member": "khiem",
+  "model": "intfloat/multilingual-e5-large-instruct",
+  "context": "none",
+  "train_langs": "EN,IT,NL",
+  "fold": 1,
+  "seed": 42,
+  "hparams": "len256_lr1e-05_ep8_bs8x2_wu0.1_fp16",
+  "macro_f1": 0.6342052656298746,
+  "f1_no": 0.8073022312373225,
+  "f1_yes_explicit": 0.6292682926829268,
+  "f1_yes_implicit": 0.46604527296937415,
+  "macro_f1_EN": 0.655729787973322,
+  "macro_f1_IT": 0.6397122125082157,
+  "macro_f1_NL": 0.5984513786977678,
+  "confusion": [
+    [
+      597,
+      39,
+      103
+    ],
+    [
+      55,
+      258,
+      105
+    ],
+    [
+      88,
+      105,
+      175
+    ]
+  ],
+  "pred_classes": [
+    "no",
+    "yes_explicit",
+    "yes_implicit"
+  ],
+  "macro_f1_FA": 0.606534744592729,
+  "FA_f1_no": 0.7547169811320755,
+  "FA_f1_yes_explicit": 0.5283018867924528,
+  "FA_f1_yes_implicit": 0.5365853658536586,
+  "FA_confusion": [
+    [
+      40,
+      8,
+      5
+    ],
+    [
+      8,
+      14,
+      8
+    ],
+    [
+      5,
+      1,
+      11
+    ]
+  ],
+  "FA_pred_classes": [
+    "no",
+    "yes_explicit",
+    "yes_implicit"
+  ],
+  "max_len": 256,
+  "lr": 1e-05,
+  "epochs": 8,
+  "batch": 8,
+  "grad_accum": 2,
+  "warmup": 0.1,
+  "fp16": true,
+  "limit": null,
+  "augment": null,
+  "n_aug": 0,
+  "loss": "ce",
+  "focal_gamma": null,
+  "la_tau": null,
+  "la_prior": null,
+  "rdrop_alpha": 0.0,
+  "test_file": null,
+  "n_test": null,
+  "n_train": 6101,
+  "n_eval": 1525,
+  "truncation_rate": 0.0088,
+  "truncation_rate_FA": 0.0,
+  "train_loss_per_epoch": [
+    0.9762,
+    0.7028,
+    0.4716,
+    0.2694,
+    0.1514,
+    0.1025,
+    0.0515,
+    0.0277
+  ],
+  "single_class_warning": false,
+  "device": "cuda",
+  "time_sec": 1696.6,
+  "git_commit": "c811260",
+  "finished_at": "2026-12-24T06:15:15"
+}
