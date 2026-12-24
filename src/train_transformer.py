@@ -354,8 +354,11 @@ def main():
             ag_idx = pick_augment(aug, all_train.iloc[tr_idx], aug_types, seed) if aug_types else []
             print(f"\n=== fold {fold} | seed {seed} | train {len(tr_idx)} + tăng cường {len(ag_idx)} | "
                   f"chấm {len(te_idx)} + FA {len(fa)} ===", flush=True)
+            # dtype=float32: transformers 5 mặc định nạp theo kiểu lưu trong checkpoint; checkpoint lưu fp16
+            # (vd. multilingual-e5-large-instruct) làm GradScaler báo "Attempting to unscale FP16 gradients".
+            # Checkpoint fp32 (E1-E10) không đổi gì. --fp16 vẫn là autocast trên trọng số fp32.
             model = AutoModelForSequenceClassification.from_pretrained(
-                a.model, num_labels=len(i2l), id2label=i2l, label2id=l2i).to(device)
+                a.model, num_labels=len(i2l), id2label=i2l, label2id=l2i, dtype=torch.float32).to(device)
             labels = list(all_train["label_B"].iloc[tr_idx]) + (list(aug["label_B"].iloc[ag_idx]) if aug_types else [])
             loader = make_loader([rows_all[i] for i in tr_idx] + [rows_aug[i] for i in ag_idx], pd.Series(labels), tok,
                                  a.batch, shuffle=True, seed=seed)
