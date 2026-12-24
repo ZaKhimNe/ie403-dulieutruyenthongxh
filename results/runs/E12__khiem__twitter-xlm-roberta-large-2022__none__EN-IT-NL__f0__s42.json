@@ -1,0 +1,102 @@
+{
+  "run_id": "E12__khiem__twitter-xlm-roberta-large-2022__none__EN-IT-NL__f0__s42",
+  "exp_id": "E12",
+  "member": "khiem",
+  "model": "cardiffnlp/twitter-xlm-roberta-large-2022",
+  "context": "none",
+  "train_langs": "EN,IT,NL",
+  "fold": 0,
+  "seed": 42,
+  "hparams": "len256_lr1e-05_ep8_bs8x2_wu0.1_fp16",
+  "macro_f1": 0.6096997642408832,
+  "f1_no": 0.77079107505071,
+  "f1_yes_explicit": 0.6072772898368883,
+  "f1_yes_implicit": 0.45103092783505155,
+  "macro_f1_EN": 0.6013006690241374,
+  "macro_f1_IT": 0.6232943469785575,
+  "macro_f1_NL": 0.6025792162716472,
+  "confusion": [
+    [
+      570,
+      53,
+      117
+    ],
+    [
+      60,
+      242,
+      116
+    ],
+    [
+      109,
+      84,
+      175
+    ]
+  ],
+  "pred_classes": [
+    "no",
+    "yes_explicit",
+    "yes_implicit"
+  ],
+  "macro_f1_FA": 0.5979638009049774,
+  "FA_f1_no": 0.7115384615384616,
+  "FA_f1_yes_explicit": 0.5490196078431373,
+  "FA_f1_yes_implicit": 0.5333333333333333,
+  "FA_confusion": [
+    [
+      37,
+      6,
+      10
+    ],
+    [
+      10,
+      14,
+      6
+    ],
+    [
+      4,
+      1,
+      12
+    ]
+  ],
+  "FA_pred_classes": [
+    "no",
+    "yes_explicit",
+    "yes_implicit"
+  ],
+  "max_len": 256,
+  "lr": 1e-05,
+  "epochs": 8,
+  "batch": 8,
+  "grad_accum": 2,
+  "warmup": 0.1,
+  "fp16": true,
+  "limit": null,
+  "augment": null,
+  "n_aug": 0,
+  "loss": "ce",
+  "focal_gamma": null,
+  "la_tau": null,
+  "la_prior": null,
+  "rdrop_alpha": 0.0,
+  "test_file": null,
+  "n_test": null,
+  "n_train": 6100,
+  "n_eval": 1526,
+  "truncation_rate": 0.0088,
+  "truncation_rate_FA": 0.0,
+  "train_loss_per_epoch": [
+    0.9982,
+    0.7703,
+    0.5419,
+    0.3493,
+    0.217,
+    0.1379,
+    0.0838,
+    0.0549
+  ],
+  "single_class_warning": false,
+  "device": "cuda",
+  "time_sec": 1654.8,
+  "git_commit": "c882c22",
+  "finished_at": "2026-12-24T05:38:33"
+}
