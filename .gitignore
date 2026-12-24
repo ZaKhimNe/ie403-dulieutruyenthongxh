@@ -51,6 +51,7 @@ private/
 _ie403_bo_sung.zip
 # kết quả chỉ có ID + số: được commit
 !results/probs/*.csv
+!results/test_probs/*.csv
 !results/analysis/*.csv
 results/analysis/*PRIVATE*
 !results/members/vy/**/*.csv

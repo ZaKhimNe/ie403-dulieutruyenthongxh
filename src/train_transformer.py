@@ -10,6 +10,18 @@
   CHỈ lấy câu nguồn thuộc fold train (bản sao cùng video với câu gốc -> không rò sang fold chấm).
   bt*/eda: thêm vào lớp thiểu số cho tới khi bằng lớp lớn nhất, mỗi câu nguồn tối đa 1 bản, loại chọn ngẫu nhiên.
   cf: thêm mọi bản đổi từ danh tính (mọi lớp, giữ nhãn).
+- --test_file PATH: CSV cùng cột với fa_dev.csv (cần StereoQueerEval_id, yt_comment, + cột ngữ cảnh nếu --context cần;
+  KHÔNG cần nhãn). Sau mỗi (fold, seed), model của run đó đoán file này -> results/test_probs/<run_id>.csv
+  (StereoQueerEval_id, p_no, p_implicit, p_explicit; như results/probs) -> lấy trung bình qua fold × seed khi nộp.
+- --loss ce | focal | la (mặc định ce):
+  focal: -(1 - p_t)^gamma · log p_t (Lin et al. 2017), --focal_gamma (mặc định 1.0; gamma = 0 chính là ce).
+  la: logit-adjusted loss (Menon et al. 2021): ce trên logit + tau·log(tần suất lớp của tập train fold), --la_tau
+      (mặc định 1.0). Chỉ cộng khi TRAIN; lúc đoán dùng logit gốc.
+- --rdrop_alpha A (mặc định 0 = tắt): R-Drop (Liang et al. 2021): 2 lượt forward (mask dropout khác nhau),
+  loss = (L1 + L2)/2 + A·½[KL(p1‖p2) + KL(p2‖p1)], L theo --loss. Chia đôi L1 + L2 để thang loss như khi train thường
+  (cùng lr, clip grad); A ở đây = α/2 của bài báo. Tốn gấp đôi bộ nhớ activation: OOM thì giảm --batch, tăng --grad_accum.
+- Tuỳ chọn mới chỉ thêm hậu tố vào hparams khi khác mặc định (_loss-focal-g1.0, _loss-la-t1.0, _rdrop-1.0):
+  không dùng các tuỳ chọn này thì run ID, hparams, cách train y hệt trước.
 
 Smoke test (CPU):
   python src/train_transformer.py --model distilbert-base-multilingual-cased --folds 0 --seeds 42 --epochs 1 --max_len 64 --limit 64
@@ -27,6 +39,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
+import torch.nn.functional as F
 from torch.utils.data import DataLoader
 from transformers import (AutoModelForSequenceClassification, AutoTokenizer, DataCollatorWithPadding,
                           get_linear_schedule_with_warmup, set_seed)
@@ -35,7 +48,7 @@ from transformers.utils import logging as hf_logging
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from data import CONTEXTS, TRAIN_LANGS, data_dir, get_inputs, id2label, load_fa_dev, load_train, parse_list  # noqa: E402
 from metrics import run_scores, warn_single_class  # noqa: E402
-from summarize import ROOT, make_run_id, save_run  # noqa: E402
+from summarize import RESULTS_DIR, ROOT, make_run_id, save_run  # noqa: E402
 
 hf_logging.set_verbosity_error()
 
@@ -89,9 +102,58 @@ def pick_augment(aug: pd.DataFrame, tr: pd.DataFrame, types: list[str], seed: in
     return sorted(picked)
 
 
+# ---------------------------------------------------------------- loss (--loss, --rdrop_alpha)
+def focal_loss(logits, labels, gamma: float) -> torch.Tensor:
+    """Focal loss (Lin et al. 2017), trung bình theo batch: -(1 - p_t)^gamma · log p_t. gamma = 0 -> cross-entropy."""
+    logp = F.log_softmax(logits.float(), dim=-1).gather(1, labels[:, None]).squeeze(1)    # log p_t
+    # 1 - p_t tính bằng expm1 cho chính xác; chặn dưới để gamma < 1 không ra gradient inf khi p_t = 1
+    w = (-torch.expm1(logp)).clamp_min(1e-12) ** gamma
+    return -(w * logp).mean()
+
+
+def class_log_prior(labels, n_classes: int) -> torch.Tensor:
+    """log tần suất lớp của tập train (cho --loss la). Lớp vắng mặt (chỉ gặp với --limit nhỏ) tính như có 1 câu."""
+    counts = np.maximum(np.bincount(np.asarray(labels, dtype=int), minlength=n_classes), 1).astype(float)
+    return torch.tensor(np.log(counts / counts.sum()), dtype=torch.float32)
+
+
+def la_loss(logits, labels, log_prior, tau: float) -> torch.Tensor:
+    """Logit-adjusted loss (Menon et al. 2021): cross-entropy trên logit + tau·log prior. Chỉ dùng khi train."""
+    return F.cross_entropy(logits.float() + tau * log_prior.to(logits.device), labels)
+
+
+def rdrop_kl(logits1, logits2) -> torch.Tensor:
+    """KL đối xứng ½[KL(p1‖p2) + KL(p2‖p1)]: cộng theo lớp, trung bình theo batch. Hai logit giống nhau -> 0."""
+    lp, lq = F.log_softmax(logits1.float(), dim=-1), F.log_softmax(logits2.float(), dim=-1)
+    return 0.5 * (F.kl_div(lq, lp, reduction="batchmean", log_target=True)
+                  + F.kl_div(lp, lq, reduction="batchmean", log_target=True))
+
+
+def batch_loss(model, batch: dict, a, log_prior=None) -> torch.Tensor:
+    """Loss 1 batch khi --loss khác ce hoặc --rdrop_alpha > 0 (mặc định train_one vẫn dùng model(**batch).loss của HF).
+    Tính bằng float32 nên chạy được trong autocast fp16."""
+    labels = batch["labels"]
+    inputs = {k: v for k, v in batch.items() if k != "labels"}
+
+    def base(logits):
+        if a.loss == "focal":
+            return focal_loss(logits, labels, a.focal_gamma)
+        if a.loss == "la":
+            return la_loss(logits, labels, log_prior, a.la_tau)
+        return F.cross_entropy(logits.float(), labels)
+
+    if a.rdrop_alpha <= 0:
+        return base(model(**inputs).logits)
+    # R-Drop: nhân đôi batch -> 1 lượt forward = 2 lượt với mask dropout khác nhau
+    l1, l2 = model(**{k: torch.cat([v, v]) for k, v in inputs.items()}).logits.chunk(2)
+    return 0.5 * (base(l1) + base(l2)) + a.rdrop_alpha * rdrop_kl(l1, l2)
+
+
 # ---------------------------------------------------------------- train / predict
-def train_one(model, loader, a, device) -> list[float]:
+def train_one(model, loader, a, device, log_prior=None) -> list[float]:
+    """log_prior: log tần suất lớp của tập train, chỉ dùng với --loss la."""
     use_amp = a.fp16 and device.type == "cuda"
+    custom = a.loss != "ce" or a.rdrop_alpha > 0      # False: giữ nguyên loss mặc định của HF như trước
     no_decay = ("bias", "LayerNorm.weight", "layer_norm.weight", "LayerNorm.bias")
     params = [{"params": [p for n, p in model.named_parameters() if not any(k in n for k in no_decay)], "weight_decay": 0.01},
               {"params": [p for n, p in model.named_parameters() if any(k in n for k in no_decay)], "weight_decay": 0.0}]
@@ -107,7 +169,7 @@ def train_one(model, loader, a, device) -> list[float]:
         for step, batch in enumerate(loader):
             batch = {k: v.to(device) for k, v in batch.items()}
             with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=use_amp):
-                loss = model(**batch).loss
+                loss = batch_loss(model, batch, a, log_prior) if custom else model(**batch).loss
             if not torch.isfinite(loss):
                 nan_batches += 1
                 if nan_batches >= 10:
@@ -151,8 +213,45 @@ def predict(model, rows, tok, device, batch_size, fp16) -> np.ndarray:
     return out
 
 
-# ---------------------------------------------------------------- main
-def main():
+# ---------------------------------------------------------------- test file (--test_file)
+def load_test_file(path, context: str) -> pd.DataFrame:
+    """Cần StereoQueerEval_id, yt_comment (+ cột ngữ cảnh nếu context khác none). Nhãn không bắt buộc, có cũng bỏ qua."""
+    df = pd.read_csv(path, dtype=str, keep_default_na=False)    # comment như "NA", "null" giữ nguyên là chữ
+    need = ["StereoQueerEval_id", "yt_comment"] + ([] if context == "none" else [context])
+    missing = [c for c in need if c not in df.columns]
+    if missing:
+        raise ValueError(f"{path} thiếu cột {missing}")
+    if df.empty or not df["StereoQueerEval_id"].is_unique:
+        raise ValueError(f"{path} rỗng hoặc có StereoQueerEval_id trùng")
+    return df
+
+
+def save_test_probs(run_id: str, probs: pd.DataFrame, smoke: bool) -> Path:
+    """results/test_probs/<run_id>.csv (chạy thử --limit: results/smoke/test_probs/). Cùng định dạng results/probs."""
+    out = (RESULTS_DIR / "smoke" if smoke else RESULTS_DIR) / "test_probs"
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"{run_id}.csv"
+    probs.to_csv(path, index=False, encoding="utf-8")
+    return path
+
+
+# ---------------------------------------------------------------- tham số
+def make_hparams(a) -> str:
+    """Chuỗi hparams trong run JSON. Tuỳ chọn mới chỉ thêm hậu tố khi khác mặc định -> run cũ giữ nguyên hparams."""
+    h = f"len{a.max_len}_lr{a.lr:g}_ep{a.epochs}_bs{a.batch}x{a.grad_accum}_wu{a.warmup:g}" + ("_fp16" if a.fp16 else "")
+    aug_types = parse_list(a.augment) if a.augment else []
+    if aug_types:
+        h += "_aug-" + "+".join(aug_types)
+    if a.loss == "focal":
+        h += f"_loss-focal-g{a.focal_gamma}"
+    elif a.loss == "la":
+        h += f"_loss-la-t{a.la_tau}"
+    if a.rdrop_alpha > 0:
+        h += f"_rdrop-{a.rdrop_alpha}"
+    return h
+
+
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", default="FacebookAI/xlm-roberta-large")
     ap.add_argument("--context", default="none", choices=CONTEXTS)
@@ -174,7 +273,31 @@ def main():
     ap.add_argument("--data_dir", default=None, help="mặc định data/processed hoặc biến SQE_DATA_DIR")
     ap.add_argument("--augment", default=None, help="loại tăng cường: bt1 | bt1,bt2,eda | cf (xem docstring)")
     ap.add_argument("--aug_file", default=None, help="mặc định <data_dir>/aug.csv")
-    a = ap.parse_args()
+    ap.add_argument("--test_file", default=None,
+                    help="CSV test (cột như fa_dev.csv, không cần nhãn) -> results/test_probs/<run_id>.csv mỗi (fold, seed)")
+    ap.add_argument("--loss", default="ce", choices=["ce", "focal", "la"], help="ce | focal | la (logit-adjusted)")
+    ap.add_argument("--focal_gamma", type=float, default=1.0, help="gamma của focal loss (chỉ với --loss focal)")
+    ap.add_argument("--la_tau", type=float, default=1.0, help="tau của logit-adjusted loss (chỉ với --loss la)")
+    ap.add_argument("--rdrop_alpha", type=float, default=0.0, help="R-Drop: trọng số KL đối xứng; 0 = tắt")
+    return ap
+
+
+def parse_args(argv=None) -> argparse.Namespace:
+    ap = build_parser()
+    a = ap.parse_args(argv)
+    # chặn tham số bị bỏ qua âm thầm (chạy xong mới biết là chạy cấu hình mặc định)
+    if a.focal_gamma != 1.0 and a.loss != "focal":
+        ap.error("--focal_gamma chỉ dùng với --loss focal")
+    if a.la_tau != 1.0 and a.loss != "la":
+        ap.error("--la_tau chỉ dùng với --loss la")
+    if a.focal_gamma < 0 or a.rdrop_alpha < 0:
+        ap.error("--focal_gamma và --rdrop_alpha phải >= 0")
+    return a
+
+
+# ---------------------------------------------------------------- main
+def main():
+    a = parse_args()
 
     langs, folds, seeds = parse_list(a.train_langs), parse_list(a.folds, int), parse_list(a.seeds, int)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -184,17 +307,25 @@ def main():
     print(f"device={device} | model={a.model} | context={a.context} | train_langs={langs} | folds={folds} | seeds={seeds}")
     if a.fp16 and device.type != "cuda":
         print("  (--fp16 bỏ qua vì không có GPU)")
+    if a.loss != "ce" or a.rdrop_alpha > 0 or a.test_file:
+        print(f"  loss={a.loss}" + (f" gamma={a.focal_gamma}" if a.loss == "focal" else "")
+              + (f" tau={a.la_tau}" if a.loss == "la" else "") + f" | rdrop_alpha={a.rdrop_alpha} | test_file={a.test_file}")
 
     all_train = load_train(langs=None, path=a.data_dir)
     fa = load_fa_dev(a.data_dir)
+    test = load_test_file(a.test_file, a.context) if a.test_file else None
     if smoke:
         fa = fa.head(a.limit)
+        if test is not None:
+            test = test.head(a.limit)
 
     tok = AutoTokenizer.from_pretrained(a.model)
     print("Tokenize:")
     rows_all, trunc_rate = encode(tok, *get_inputs(all_train, a.context), a.max_len, "train EN/IT/NL")
     rows_fa, trunc_fa = encode(tok, *get_inputs(fa, a.context), a.max_len, "FA dev")
-    hparams = f"len{a.max_len}_lr{a.lr:g}_ep{a.epochs}_bs{a.batch}x{a.grad_accum}_wu{a.warmup:g}" + ("_fp16" if a.fp16 else "")
+    rows_test = encode(tok, *get_inputs(test, a.context), a.max_len, "test")[0] if test is not None else None
+    hparams = make_hparams(a)
+    prob_cols = [f"p_{i2l[k].replace('yes_', '')}" for k in range(len(i2l))]    # p_no, p_implicit, p_explicit
     aug_types = parse_list(a.augment) if a.augment else []
     aug, rows_aug = None, []
     if aug_types:
@@ -208,7 +339,6 @@ def main():
                         validate="many_to_one").reset_index(drop=True)
         aug["yt_comment"] = aug["aug_text"]
         rows_aug, _ = encode(tok, *get_inputs(aug, a.context), a.max_len, f"augment {a.augment}")
-        hparams += "_aug-" + "+".join(aug_types)
 
     for fold in folds:
         tr_idx = np.flatnonzero((all_train["fold"] != fold).to_numpy() & all_train["lang"].isin(langs).to_numpy())
@@ -229,9 +359,12 @@ def main():
             labels = list(all_train["label_B"].iloc[tr_idx]) + (list(aug["label_B"].iloc[ag_idx]) if aug_types else [])
             loader = make_loader([rows_all[i] for i in tr_idx] + [rows_aug[i] for i in ag_idx], pd.Series(labels), tok,
                                  a.batch, shuffle=True, seed=seed)
-            losses = train_one(model, loader, a, device)
+            # --loss la: prior lấy từ đúng các nhãn đưa vào train (fold train, kể cả bản tăng cường nếu có)
+            log_prior = class_log_prior(labels, len(i2l)) if a.loss == "la" else None
+            losses = train_one(model, loader, a, device, log_prior)
             prob_te = predict(model, [rows_all[i] for i in te_idx], tok, device, a.eval_batch, a.fp16)
             prob_fa = predict(model, rows_fa, tok, device, a.eval_batch, a.fp16)
+            prob_test = predict(model, rows_test, tok, device, a.eval_batch, a.fp16) if test is not None else None
             pred = [i2l[int(p)] for p in prob_te.argmax(1)]
             pred_fa = [i2l[int(p)] for p in prob_fa.argmax(1)]
             single = warn_single_class(pred, f"fold {fold} seed {seed}") | warn_single_class(pred_fa, f"FA fold {fold} seed {seed}")
@@ -242,16 +375,26 @@ def main():
                    "max_len": a.max_len, "lr": a.lr, "epochs": a.epochs, "batch": a.batch, "grad_accum": a.grad_accum,
                    "warmup": a.warmup, "fp16": bool(a.fp16 and device.type == "cuda"), "limit": a.limit,
                    "augment": a.augment, "n_aug": int(len(ag_idx)),
+                   "loss": a.loss, "focal_gamma": a.focal_gamma if a.loss == "focal" else None,
+                   "la_tau": a.la_tau if a.loss == "la" else None,
+                   "la_prior": np.exp(log_prior.numpy().astype(float)).round(4).tolist() if log_prior is not None else None,
+                   "rdrop_alpha": a.rdrop_alpha,
+                   "test_file": Path(a.test_file).name if test is not None else None,
+                   "n_test": int(len(test)) if test is not None else None,
                    "n_train": int(len(tr_idx)), "n_eval": int(len(te_idx)), "truncation_rate": round(trunc_rate, 4), "truncation_rate_FA": round(trunc_fa, 4),
                    "train_loss_per_epoch": losses, "single_class_warning": bool(single), "device": str(device),
                    "time_sec": round(time.time() - t0, 1)}
             preds = pd.DataFrame({"StereoQueerEval_id": list(te["StereoQueerEval_id"]) + list(fa["StereoQueerEval_id"]),
                                   "pred": pred + pred_fa})
             ids = list(te["StereoQueerEval_id"]) + list(fa["StereoQueerEval_id"])
-            probs = pd.DataFrame(np.vstack([prob_te, prob_fa]).round(6),
-                                 columns=[f"p_{i2l[k].replace('yes_', '')}" for k in range(len(i2l))])
+            probs = pd.DataFrame(np.vstack([prob_te, prob_fa]).round(6), columns=prob_cols)
             probs.insert(0, "StereoQueerEval_id", ids)
             path = save_run(rec, preds, smoke=smoke, probs=probs)
+            if test is not None:
+                test_probs = pd.DataFrame(prob_test.round(6), columns=prob_cols)
+                test_probs.insert(0, "StereoQueerEval_id", list(test["StereoQueerEval_id"]))
+                tpath = save_test_probs(run_id, test_probs, smoke)
+                print(f"  -> test: {len(test_probs)} dòng -> {tpath.parent.name}/{tpath.name}", flush=True)
             by_lang = " ".join(f"{l} {scores[f'macro_f1_{l}']:.4f}" for l in TRAIN_LANGS if f"macro_f1_{l}" in scores)
             print(f"  -> macro-F1 {scores['macro_f1']:.4f} | {by_lang} | FA {scores['macro_f1_FA']:.4f} "
                   f"| {rec['time_sec']}s | {path.relative_to(ROOT).as_posix()}", flush=True)
